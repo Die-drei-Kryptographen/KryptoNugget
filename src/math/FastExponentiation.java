@@ -7,17 +7,27 @@ public class FastExponentiation {
 
     public static void main(String[] args) {
         BigInteger modulus = new BigInteger("2").pow(2048);
-        /*
+
         BigInteger base = new BigInteger("777777");
         BigInteger exponent = new BigInteger("8192");
         BigInteger result = base.modPow(exponent, modulus);
-        System.out.println(result);
-        System.out.println(fastExponentiationWithModulo(base, exponent, modulus));
-        */
-        benchmark(69420, modulus, 10000);
+        //System.out.println(result);
+        //System.out.println(fastExponentiationWithModulo(base, exponent, modulus));
+
+        BigInteger seed = new BigInteger("7");
+        BigInteger index = BigInteger.ONE;
+        BigInteger min = BigInteger.ZERO;
+        BigInteger max = BigInteger.TEN;
+        for(int i = 0; i < 100; i++) {
+            BigInteger rand = PseudoRandomNumberGenerator.getRandomBigInteger(seed, index, min, max);
+            System.out.println(rand);
+            index = index.add(BigInteger.ONE);
+        }
+        //benchmark(69420, modulus, 100);
     }
 
     private static void benchmark(int seed, BigInteger modulus, int rounds) {
+        System.out.println("Benchmark:");
         ArrayList<BigInteger> resultsModPow = new ArrayList<BigInteger>();
         ArrayList<BigInteger> resultsFast = new ArrayList<BigInteger>();
         ArrayList<BigInteger> resultsMod = new ArrayList<BigInteger>();
@@ -38,7 +48,7 @@ public class FastExponentiation {
         end = System.currentTimeMillis();
         System.out.println("fastExponentiationWithModulo time: " + (end - start) + "ms");
         start = System.currentTimeMillis();
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < rounds; i++) {
             BigInteger base = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
             BigInteger exponent = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
             resultsMod.add(base.pow(exponent.intValue()).mod(modulus));
