@@ -1,4 +1,4 @@
-package  ui;
+package main.ui;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
@@ -8,8 +8,8 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-import ui.pages.homePage;
-import ui.pages.rsaPage;
+import main.ui.pages.homePage;
+import main.ui.pages.rsaPage;
 
 public class kryptoNuggetFrontend extends Application {
 
@@ -54,7 +54,7 @@ public class kryptoNuggetFrontend extends Application {
         });
         sidebar.getChildren().add(toggleSidebar);
 
-        // Main content
+        // main.Main content
         mainContent = new StackPane();
         mainContent.setStyle("-fx-background-color: #ecf0f1;");
 
