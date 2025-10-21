@@ -27,3 +27,7 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+.idea/libraries/junit_jupiter_api_5_10_0.xml
+.idea/libraries/junit_platform_console_standalone_1_10_0.xml
+.idea/libraries/lib.xml
+KryptoNugget.iml
