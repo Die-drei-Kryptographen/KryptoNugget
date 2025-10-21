@@ -8,6 +8,8 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import ui.pages.caesarPage;
+import ui.pages.freqAnalysisPage;
 import ui.pages.homePage;
 import ui.pages.rsaPage;
 
@@ -32,14 +34,14 @@ public class kryptoNuggetFrontend extends Application {
         Button homeBtn = new Button("Home");
         Button rsaSidebarBtn = new Button("RSA-Verschlüsselung");
         Button CaesarSidebarBtn = new Button("Caesar-Verschlüsselung");
-        Button haufigkeitsanalyseSidebarBtn = new Button("Haufigkeitsanalyse");
+        Button freqAnalysisBtn = new Button("Haufigkeitsanalyse");
 
         homeBtn.setMaxWidth(Double.MAX_VALUE);
         rsaSidebarBtn.setMaxWidth(Double.MAX_VALUE);
         CaesarSidebarBtn.setMaxWidth(Double.MAX_VALUE);
-        haufigkeitsanalyseSidebarBtn.setMaxWidth(Double.MAX_VALUE);
+        freqAnalysisBtn.setMaxWidth(Double.MAX_VALUE);
 
-        sidebar.getChildren().addAll(homeBtn, rsaSidebarBtn, CaesarSidebarBtn, haufigkeitsanalyseSidebarBtn);
+        sidebar.getChildren().addAll(homeBtn, rsaSidebarBtn, CaesarSidebarBtn, freqAnalysisBtn);
 
         // Toggle Sidebar Expand/Collapse
         ToggleButton toggleSidebar = new ToggleButton("<<");
@@ -67,15 +69,9 @@ public class kryptoNuggetFrontend extends Application {
         rsaSidebarBtn.setOnAction(e -> root.setCenter(new rsaPage()));
 
 
-        CaesarSidebarBtn.setOnAction(e -> {
-            mainContent.getChildren().clear();
-            mainContent.getChildren().add(new Text("Info Page"));
-        });
+        CaesarSidebarBtn.setOnAction(e -> root.setCenter(new caesarPage()));
 
-        haufigkeitsanalyseSidebarBtn.setOnAction(e -> {
-            mainContent.getChildren().clear();
-            mainContent.getChildren().add(new Text("Info Page"));
-        });
+        freqAnalysisBtn.setOnAction(e -> root.setCenter(new freqAnalysisPage()));
 
         root.setLeft(sidebar);
         root.setCenter(mainContent);
