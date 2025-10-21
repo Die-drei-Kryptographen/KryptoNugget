@@ -1,5 +1,7 @@
 package ui.pages;
 
+import krypto.caesar;
+
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -34,12 +36,22 @@ public class caesarPage extends VBox {
 
         placeHolder1.setPrefWidth(50);
 
+        decryptBtn.setOnAction(e->{
+            txt1.clear();
+            txt1.setText(caesar.decrypt(txt2.getText(), Integer.parseInt(txt3.getText())));
+        });
+
+        encryptBtn.setOnAction(e->{
+            txt2.clear();
+            txt2.setText(caesar.encrypt(txt1.getText(), Integer.parseInt(txt3.getText())));
+        });
+
         buttonBox.getChildren().addAll(encryptBtn, placeHolder1, decryptBtn);
 
         this.getChildren().addAll(
-                new Label("Geheimtext"),
-                txt1,
                 new Label("Klartext"),
+                txt1,
+                new Label("Geheimtext"),
                 txt2,
                 new Label("Schlüssel"),
                 txt3,
