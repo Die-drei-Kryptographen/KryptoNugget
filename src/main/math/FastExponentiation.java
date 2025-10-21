@@ -7,28 +7,7 @@ import java.util.ArrayList;
 
 public class FastExponentiation {
 
-    public static void main(String[] args) {
-        BigInteger modulus = new BigInteger("2").pow(2048);
-
-        BigInteger base = new BigInteger("777777");
-        BigInteger exponent = new BigInteger("8192");
-        BigInteger result = base.modPow(exponent, modulus);
-        //System.out.println(result);
-        //System.out.println(fastExponentiationWithModulo(base, exponent, modulus));
-
-        BigInteger seed = new BigInteger("7");
-        BigInteger index = BigInteger.ONE;
-        BigInteger min = BigInteger.ZERO;
-        BigInteger max = BigInteger.TEN;
-        for(int i = 0; i < 100; i++) {
-            BigInteger rand = PseudoRandomNumberGenerator.getRandomBigInteger(seed, index, min, max);
-            System.out.println(rand);
-            index = index.add(BigInteger.ONE);
-        }
-        //benchmark(69420, modulus, 100);
-    }
-
-    private static void benchmark(int seed, BigInteger modulus, int rounds) {
+    public static void benchmark(int seed, BigInteger modulus, int rounds) {
         System.out.println("Benchmark:");
         ArrayList<BigInteger> resultsModPow = new ArrayList<BigInteger>();
         ArrayList<BigInteger> resultsFast = new ArrayList<BigInteger>();
