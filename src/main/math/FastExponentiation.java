@@ -1,5 +1,7 @@
 package main.math;
 
+import main.math.PseudoRandomNumberGenerator;
+
 import java.math.BigInteger;
 import java.util.ArrayList;
 
