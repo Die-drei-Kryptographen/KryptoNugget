@@ -10,5 +10,23 @@
     <orderEntry type="library" name="lib" level="project" />
     <orderEntry type="library" scope="TEST" name="junit-platform-console-standalone-1.10.0" level="project" />
     <orderEntry type="library" name="junit-jupiter-api-5.10.0" level="project" />
+    <orderEntry type="module-library" scope="TEST">
+      <library>
+        <CLASSES>
+          <root url="jar://$USER_HOME$/Downloads/junit-platform-console-standalone-1.10.0.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library" scope="TEST">
+      <library>
+        <CLASSES>
+          <root url="jar://$USER_HOME$/Downloads/junit-jupiter-api-5.10.0.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
   </component>
 </module>

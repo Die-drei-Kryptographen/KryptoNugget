@@ -21,7 +21,7 @@ public class FastExponentiation {
         BigInteger min = BigInteger.ZERO;
         BigInteger max = BigInteger.TEN;
         for(int i = 0; i < 100; i++) {
-            BigInteger rand = main.math.PseudoRandomNumberGenerator.getRandomBigInteger(seed, index, min, max);
+            BigInteger rand = PseudoRandomNumberGenerator.getRandomBigInteger(seed, index, min, max);
             System.out.println(rand);
             index = index.add(BigInteger.ONE);
         }
@@ -36,23 +36,23 @@ public class FastExponentiation {
         long start = System.currentTimeMillis();
         for (int i = 0; i < rounds; i++) {
             BigInteger base = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
-            BigInteger exponent = new BigInteger(main.math.PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
+            BigInteger exponent = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
             resultsModPow.add(base.modPow(exponent, modulus));
         }
         long end = System.currentTimeMillis();
         System.out.println("modPow time: " + (end - start) + "ms");
         start = System.currentTimeMillis();
         for (int i = 0; i < rounds; i++) {
-            BigInteger base = new BigInteger(main.math.PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
-            BigInteger exponent = new BigInteger(main.math.PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
+            BigInteger base = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
+            BigInteger exponent = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
             resultsFast.add(fastExponentiationWithModulo(base, exponent, modulus));
         }
         end = System.currentTimeMillis();
         System.out.println("fastExponentiationWithModulo time: " + (end - start) + "ms");
         start = System.currentTimeMillis();
         for (int i = 0; i < rounds; i++) {
-            BigInteger base = new BigInteger(main.math.PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
-            BigInteger exponent = new BigInteger(main.math.PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
+            BigInteger base = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
+            BigInteger exponent = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
             resultsMod.add(base.pow(exponent.intValue()).mod(modulus));
         }
         end = System.currentTimeMillis();
