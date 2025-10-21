@@ -1,4 +1,4 @@
-package math;
+package main.math;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
