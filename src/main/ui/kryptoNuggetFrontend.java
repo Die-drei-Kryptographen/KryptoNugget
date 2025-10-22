@@ -1,5 +1,7 @@
 package main.ui;
 
+import main.ui.pages.*;
+
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -8,8 +10,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-import main.ui.pages.homePage;
-import main.ui.pages.rsaPage;
+
 
 public class kryptoNuggetFrontend extends Application {
 
@@ -32,14 +33,16 @@ public class kryptoNuggetFrontend extends Application {
         Button homeBtn = new Button("Home");
         Button rsaSidebarBtn = new Button("RSA-Verschlüsselung");
         Button CaesarSidebarBtn = new Button("Caesar-Verschlüsselung");
-        Button haufigkeitsanalyseSidebarBtn = new Button("Haufigkeitsanalyse");
+        Button freqAnalysisBtn = new Button("Haufigkeitsanalyse");
+        Button teamBtn = new Button("Team");
 
         homeBtn.setMaxWidth(Double.MAX_VALUE);
         rsaSidebarBtn.setMaxWidth(Double.MAX_VALUE);
         CaesarSidebarBtn.setMaxWidth(Double.MAX_VALUE);
-        haufigkeitsanalyseSidebarBtn.setMaxWidth(Double.MAX_VALUE);
+        freqAnalysisBtn.setMaxWidth(Double.MAX_VALUE);
+        teamBtn.setMaxWidth(Double.MAX_VALUE);
 
-        sidebar.getChildren().addAll(homeBtn, rsaSidebarBtn, CaesarSidebarBtn, haufigkeitsanalyseSidebarBtn);
+        sidebar.getChildren().addAll(homeBtn, rsaSidebarBtn, CaesarSidebarBtn, freqAnalysisBtn, teamBtn);
 
         // Toggle Sidebar Expand/Collapse
         ToggleButton toggleSidebar = new ToggleButton("<<");
@@ -54,7 +57,7 @@ public class kryptoNuggetFrontend extends Application {
         });
         sidebar.getChildren().add(toggleSidebar);
 
-        // main.Main content
+        // Main content
         mainContent = new StackPane();
         mainContent.setStyle("-fx-background-color: #ecf0f1;");
 
@@ -66,16 +69,11 @@ public class kryptoNuggetFrontend extends Application {
 
         rsaSidebarBtn.setOnAction(e -> root.setCenter(new rsaPage()));
 
+        CaesarSidebarBtn.setOnAction(e -> root.setCenter(new caesarPage()));
 
-        CaesarSidebarBtn.setOnAction(e -> {
-            mainContent.getChildren().clear();
-            mainContent.getChildren().add(new Text("Info Page"));
-        });
+        freqAnalysisBtn.setOnAction(e -> root.setCenter(new freqAnalysisPage()));
 
-        haufigkeitsanalyseSidebarBtn.setOnAction(e -> {
-            mainContent.getChildren().clear();
-            mainContent.getChildren().add(new Text("Info Page"));
-        });
+        teamBtn.setOnAction(e -> root.setCenter(new teamPage()));
 
         root.setLeft(sidebar);
         root.setCenter(mainContent);
