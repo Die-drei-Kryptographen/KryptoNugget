@@ -1,0 +1,98 @@
+/* Globale Variablen (Farben) */
+.root {
+    -color-dark: #2c3e50; /* Dunkelblau (Sidebar Background) */
+    -color-accent: #3498db; /* Hellblau (Akzentfarbe) */
+    -color-background: #ecf0f1; /* Hellgrau (Main Content Background) */
+    -color-text-light: #ecf0f1; /* Hellgrau (Text in Sidebar) */
+    -color-text-dark: #34495e; /* Dunkelgrau (Text im Hauptbereich) */
+
+    /* Moderne Schriftart (wenn verfügbar) */
+    -fx-font-family: "Segoe UI", "Roboto", "Arial";
+}
+
+/* Hauptfenster */
+.root-pane {
+    -fx-background-color: -color-background;
+}
+
+/* Haupttitel */
+.main-title {
+    -fx-font-size: 24px;
+    -fx-fill: -color-text-dark;
+    -fx-font-weight: bold;
+}
+
+/* --- Sidebar-Styling --- */
+.sidebar {
+    -fx-background-color: -color-dark;
+    -fx-border-color: #34495e;
+    -fx-border-width: 0 1px 0 0; /* Subtile Trennlinie rechts */
+    -fx-pref-width: 200px;
+}
+
+/* Navigations-Buttons in der Sidebar */
+.sidebar-nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-text-light;
+    -fx-alignment: center-left;
+    -fx-padding: 10 15;
+    -fx-font-size: 14px;
+    -fx-background-radius: 8px; /* ABGERUNDET */
+}
+
+/* SELECTION (Aktiv-Zustand) */
+.sidebar-nav-button:selected {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8px; /* ABGERUNDET */
+    /* Wir verwenden keinen vertikalen Balken mehr, sondern den Rand der Fläche */
+    -fx-border-color: white;
+    -fx-border-width: 1px; /* Feiner weißer Rand */
+    -fx-border-radius: 8px;
+}
+
+/* HOVER-Effekt */
+.sidebar-nav-button:hover {
+    -fx-background-color: #34495e; /* Dunklerer Ton beim Hover */
+}
+
+/* Sidebar-Toggle-Button */
+.sidebar-toggle-button {
+    -fx-background-color: -color-dark; /* Gleiche Farbe wie Sidebar */
+    -fx-text-fill: -color-text-light;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-border-color: #34495e;
+    -fx-border-width: 1px 0 0 0; /* Obere Trennlinie */
+    -fx-background-radius: 0;
+}
+/* Subtiler Hover-Effekt für den Toggle-Button */
+.sidebar-toggle-button:hover {
+    -fx-background-color: #34495e;
+}
+
+/* TextArea und TextField (Code-Bereiche) */
+.code-area, .key-input {
+    -fx-background-color: #f7f9fa;
+    -fx-border-color: #bdc3c7;
+    -fx-border-width: 1px; /* Ränder hinzugefügt */
+    -fx-border-radius: 8px; /* STARKE ABRUNDUNG */
+    -fx-font-family: monospace;
+    -fx-font-size: 14px;
+    -fx-padding: 10;
+}
+.code-area:focused, .key-input:focused {
+    -fx-border-color: -color-accent;
+    -fx-border-width: 2px; /* Dickerer Rand beim Fokus */
+}
+/* Aktions-Buttons (Verschlüsseln/Entschlüsseln) */
+.action-button {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20;
+    -fx-background-radius: 8px; /* ABGERUNDET */
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.1), 5, 0.0, 0, 1);
+}
