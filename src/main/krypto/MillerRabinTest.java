@@ -18,7 +18,7 @@ public class MillerRabinTest {
         // Vorbereitung
         BigInteger minusone = n.subtract(BigInteger.ONE);
         BigInteger s = getLargestPowerOfTwo(minusone);
-        BigInteger d = minusone.divide(s);
+        BigInteger d = minusone.divide(FastExponentiation.squareAndMultiply(BigInteger.TWO, s));
         // Runden durchführen
         for(int i = 0; i < rounds; i++) {
             if(!doRound(n, s, d, minusone)) return false;
@@ -38,7 +38,7 @@ public class MillerRabinTest {
     }
 
     private static boolean existsR(BigInteger n, BigInteger a, BigInteger s, BigInteger d, BigInteger minusone) {
-        for(BigInteger r = BigInteger.ZERO; r.compareTo(n) < 0; r = r.add(BigInteger.ONE)) {
+        for(BigInteger r = BigInteger.ZERO; r.compareTo(s) < 0; r = r.add(BigInteger.ONE)) {
             //BigInteger leftover = FastExponentiation.fastExponentiationWithModulo(a, d.multiply(FastExponentiation.fastExponentiation(BigInteger.TWO, r)), n);
             BigInteger leftover = FastExponentiation.squareAndMultiplyAndMod(a, d.multiply(FastExponentiation.squareAndMultiply(BigInteger.TWO, r)), n);
             if(leftover.compareTo(minusone) == 0) return true;
@@ -52,15 +52,15 @@ public class MillerRabinTest {
      * @return
      */
     private static BigInteger getLargestPowerOfTwo(BigInteger n) {
-        if(n.compareTo(BigInteger.ONE) == 0) return BigInteger.ONE;
-        //if(n.compareTo(BigInteger.ZERO) == 0) return BigInteger.ONE; // ohne diese zeile läuft das programm nicht gescheit durch, sonst ggf endlosschleife
-        BigInteger largest = BigInteger.TWO;
-        BigInteger toTest = BigInteger.TWO;
+        if(n.compareTo(BigInteger.ONE) == 0) return BigInteger.ZERO;
+        if(n.compareTo(BigInteger.ZERO) == 0) return BigInteger.ZERO; // ohne diese zeile läuft das programm nicht gescheit durch, sonst ggf endlosschleife
+        BigInteger largest = BigInteger.ZERO;
+        BigInteger toTest = BigInteger.ONE;
         do {
-            largest = toTest;
+            largest = largest.add(BigInteger.ONE);
             toTest = toTest.multiply(BigInteger.TWO);
         }
         while(n.mod(toTest).compareTo(BigInteger.ZERO) == 0);
-        return largest;
+        return largest.subtract(BigInteger.ONE);
     }
 }

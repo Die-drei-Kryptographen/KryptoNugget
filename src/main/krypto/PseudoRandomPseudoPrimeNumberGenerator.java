@@ -10,7 +10,7 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
 
     public static void main(String[] args) {
         int count = 20;
-        int bits = 17;
+        int bits = 2048;
         int rounds = 40;
         BigInteger max = BigInteger.TWO.pow(bits);
         BigInteger min = max.divide(BigInteger.TWO);

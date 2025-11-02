@@ -4,8 +4,13 @@ import main.math.PseudoRandomNumberGenerator;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Vector;
 
 public class FastExponentiation {
+
+    private static HashMap<Vector<BigInteger>, BigInteger> cache = new HashMap<>();
+    private static HashMap<Vector<BigInteger>, BigInteger> cache2 = new HashMap<>();
 
     public static void main(String[] args) {
         benchmark(7, new BigInteger("2000000"), 10000);
@@ -114,14 +119,27 @@ public class FastExponentiation {
     public static BigInteger squareAndMultiplyAndMod(BigInteger base, BigInteger exponent, BigInteger modulus) {
         if(exponent.compareTo(BigInteger.ZERO) == 0) return BigInteger.ONE;
         if(exponent.compareTo(BigInteger.ONE) == 0) return base;
+        Vector<BigInteger> params = new Vector<>(3);
+        params.add(base);
+        params.add(exponent);
+        params.add(modulus);
+        if(cache.containsKey(params)) return cache.get(params);
         BigInteger result = base;
         String binary = exponent.toString(2);
         for(int i = 1; i < binary.length(); i++) {
-            result = result.multiply(result).mod(modulus);
+            Vector<BigInteger> squareMod = new Vector<>(2);
+            squareMod.add(result);
+            squareMod.add(modulus);
+            if(cache2.containsKey(squareMod)) result = cache2.get(squareMod);
+            else {
+                result = result.multiply(result).mod(modulus);
+                cache2.put(squareMod, result);
+            }
             if(binary.charAt(i) == '1') {
                 result = result.multiply(base).mod(modulus);
             }
         }
+        cache.put(params, result);
         return result;
     }
 }
