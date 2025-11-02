@@ -7,9 +7,14 @@ import java.util.ArrayList;
 
 public class FastExponentiation {
 
+    public static void main(String[] args) {
+        benchmark(7, new BigInteger("2000000"), 10000);
+    }
+
     public static void benchmark(int seed, BigInteger modulus, int rounds) {
         System.out.println("Benchmark:");
         ArrayList<BigInteger> resultsModPow = new ArrayList<BigInteger>();
+        ArrayList<BigInteger> resultsSAMMod = new ArrayList<BigInteger>();
         ArrayList<BigInteger> resultsFast = new ArrayList<BigInteger>();
         ArrayList<BigInteger> resultsMod = new ArrayList<BigInteger>();
         long start = System.currentTimeMillis();
@@ -20,6 +25,14 @@ public class FastExponentiation {
         }
         long end = System.currentTimeMillis();
         System.out.println("modPow time: " + (end - start) + "ms");
+        start = System.currentTimeMillis();
+        for (int i = 0; i < rounds; i++) {
+            BigInteger base = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
+            BigInteger exponent = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
+            resultsFast.add(squareAndMultiplyAndMod(base, exponent, modulus));
+        }
+        end = System.currentTimeMillis();
+        System.out.println("squareAndMultiplyAndMod time: " + (end - start) + "ms");
         start = System.currentTimeMillis();
         for (int i = 0; i < rounds; i++) {
             BigInteger base = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
@@ -36,9 +49,6 @@ public class FastExponentiation {
         }
         end = System.currentTimeMillis();
         System.out.println("pow and mod time: " + (end - start) + "ms");
-        resultsMod.forEach((num) -> {
-            System.out.println(num);
-        });
     }
 
     /**
@@ -47,7 +57,9 @@ public class FastExponentiation {
      * @param exponent the exponent
      * @return
      */
+    @Deprecated
     public static BigInteger fastExponentiation(BigInteger base, BigInteger exponent) {
+        if(exponent.compareTo(BigInteger.ZERO) == 0) return BigInteger.ONE;
         BigInteger result = BigInteger.ONE;
         while (exponent.longValue() >= 1) {
             if ((exponent.and(BigInteger.ONE)).longValue() == 0) {
@@ -68,17 +80,46 @@ public class FastExponentiation {
      * @param mod the module
      * @return
      */
+    @Deprecated
     public static BigInteger fastExponentiationWithModulo(BigInteger base, BigInteger exponent, BigInteger mod) {
+        if(exponent.compareTo(BigInteger.ZERO) == 0) return BigInteger.ONE;
         BigInteger result = BigInteger.ONE;
-        while (exponent.longValue() >= 1) {
-            if ((exponent.and(BigInteger.ONE)).longValue() == 0) {
+        while (exponent.compareTo(BigInteger.ONE) >= 0) {
+            if (exponent.compareTo(BigInteger.ONE) == 0) {
                 base = base.multiply(base);
-                base.mod(mod);
+                base = base.mod(mod);
                 exponent = exponent.divide(BigInteger.TWO);
             } else {
                 result = result.multiply(base);
                 result = result.mod(mod); // ist das nötig? (ggf lieber nur am ende der funktion?)
                 exponent = exponent.subtract(BigInteger.ONE);
+            }
+        }
+        return result;
+    }
+
+    public static BigInteger squareAndMultiply(BigInteger base, BigInteger exponent) {
+        if(exponent.compareTo(BigInteger.ZERO) == 0) return BigInteger.ONE;
+        BigInteger result = base;
+        String binary = exponent.toString(2);
+        for(int i = 1; i < binary.length(); i++) {
+            result = result.multiply(result);
+            if(binary.charAt(i) == '1') {
+                result = result.multiply(base);
+            }
+        }
+        return result;
+    }
+
+    public static BigInteger squareAndMultiplyAndMod(BigInteger base, BigInteger exponent, BigInteger modulus) {
+        if(exponent.compareTo(BigInteger.ZERO) == 0) return BigInteger.ONE;
+        if(exponent.compareTo(BigInteger.ONE) == 0) return base;
+        BigInteger result = base;
+        String binary = exponent.toString(2);
+        for(int i = 1; i < binary.length(); i++) {
+            result = result.multiply(result).mod(modulus);
+            if(binary.charAt(i) == '1') {
+                result = result.multiply(base).mod(modulus);
             }
         }
         return result;

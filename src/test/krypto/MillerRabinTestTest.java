@@ -25,4 +25,12 @@ public class MillerRabinTestTest {
         Assert.assertEquals(false, MillerRabinTest.executeMillerRabin(new BigInteger("27"), 40));
         Assert.assertEquals(true, MillerRabinTest.executeMillerRabin(new BigInteger("29"), 40));
     }
+
+    @Test
+    public void testMillerRabinForHighValues() {
+        Assert.assertEquals(false, MillerRabinTest.executeMillerRabin(new BigInteger("77"), 40));
+        Assert.assertEquals(false, MillerRabinTest.executeMillerRabin(new BigInteger("42069"), 40));
+        Assert.assertEquals(false, MillerRabinTest.executeMillerRabin(new BigInteger("65535"), 40));
+        Assert.assertEquals(false, MillerRabinTest.executeMillerRabin(new BigInteger("3333"), 40));
+    }
 }

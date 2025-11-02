@@ -14,4 +14,8 @@ public class RandomnessManager {
         centralCounter = centralCounter.add(BigInteger.ONE);
         return result;
     }
+
+    public static BigInteger getCentralCounter() {
+        return centralCounter;
+    }
 }
