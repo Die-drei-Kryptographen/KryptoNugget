@@ -10,6 +10,8 @@ import java.math.MathContext;
 
 public class PseudoRandomNumberGenerator {
 
+    private static BigDecimal sqrtSeed = null;
+
     /**
      * Produziert eine Pseudozufallszahl mithilfe des reellen Teils einer Zahl
      * @param seed darf keine Quadratzahl sein
@@ -33,7 +35,8 @@ public class PseudoRandomNumberGenerator {
     public static BigInteger getRandomBigInteger(BigInteger seed, BigInteger index, BigInteger min, BigInteger max) {
         BigDecimal scale = new BigDecimal(max.subtract(min));
         MathContext mathContext = new MathContext(Constants.NUMBER_GENERATION_PRECISION);
-        BigDecimal factor = new BigDecimal(index).multiply(new BigDecimal(seed).sqrt(mathContext));
+        if(sqrtSeed == null) sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
+        BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
         BigInteger result = factor.multiply(scale).toBigInteger().add(min);
         return result;
