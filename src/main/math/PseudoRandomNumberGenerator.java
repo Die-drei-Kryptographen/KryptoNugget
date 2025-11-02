@@ -32,14 +32,10 @@ public class PseudoRandomNumberGenerator {
      */
     public static BigInteger getRandomBigInteger(BigInteger seed, BigInteger index, BigInteger min, BigInteger max) {
         BigDecimal scale = new BigDecimal(max.subtract(min));
-        System.out.println("Scale = " + scale);
         MathContext mathContext = new MathContext(Constants.NUMBER_GENERATION_PRECISION);
         BigDecimal factor = new BigDecimal(index).multiply(new BigDecimal(seed).sqrt(mathContext));
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
-        System.out.println("Factor = " + factor);
         BigInteger result = factor.multiply(scale).toBigInteger().add(min);
-        System.out.println("Factor * Scale -toFloor-> + min");
-        System.out.println("Result = " + result);
         return result;
     }
 
