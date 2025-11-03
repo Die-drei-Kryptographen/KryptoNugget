@@ -31,15 +31,13 @@ public class MillerRabinTest {
         ExtendedEuclideanAlgorithm.Result result = ExtendedEuclideanAlgorithm.compute(a, n); // ggf durch normalen ggT ersetzen da sonst unnötige Berechnung
         BigInteger ggT = result.gcd;
         if(result.gcd.compareTo(BigInteger.ONE) != 0) return false;
-        //BigInteger b = FastExponentiation.fastExponentiationWithModulo(a, d, n); // Variablenname nichtsaussagend aber egal xD
-        BigInteger b = FastExponentiation.squareAndMultiplyAndMod(a, d, n);
+        BigInteger b = FastExponentiation.squareAndMultiplyAndMod(a, d, n); // Variablenname nichtsaussagend aber egal xD
         if(b.compareTo(BigInteger.ONE) == 0) return true;
         return existsR(n, a, s, d, minusone);
     }
 
     private static boolean existsR(BigInteger n, BigInteger a, BigInteger s, BigInteger d, BigInteger minusone) {
         for(BigInteger r = BigInteger.ZERO; r.compareTo(s) < 0; r = r.add(BigInteger.ONE)) {
-            //BigInteger leftover = FastExponentiation.fastExponentiationWithModulo(a, d.multiply(FastExponentiation.fastExponentiation(BigInteger.TWO, r)), n);
             BigInteger leftover = FastExponentiation.squareAndMultiplyAndMod(a, d.multiply(FastExponentiation.squareAndMultiply(BigInteger.TWO, r)), n);
             if(leftover.compareTo(minusone) == 0) return true;
         }
