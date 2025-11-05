@@ -12,32 +12,6 @@ public class FastExponentiation {
     private static HashMap<Vector<BigInteger>, BigInteger> cache = new HashMap<>();
     private static HashMap<Vector<BigInteger>, BigInteger> cache2 = new HashMap<>();
 
-    public static void main(String[] args) {
-        benchmark(7, new BigInteger("2000000"), 10000);
-    }
-
-    public static void benchmark(int seed, BigInteger modulus, int rounds) {
-        System.out.println("Benchmark:");
-        ArrayList<BigInteger> resultsModPow = new ArrayList<BigInteger>();
-        ArrayList<BigInteger> resultsFast = new ArrayList<BigInteger>();
-        long start = System.currentTimeMillis();
-        for (int i = 0; i < rounds; i++) {
-            BigInteger base = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
-            BigInteger exponent = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
-            resultsModPow.add(base.modPow(exponent, modulus));
-        }
-        long end = System.currentTimeMillis();
-        System.out.println("modPow time: " + (end - start) + "ms");
-        start = System.currentTimeMillis();
-        for (int i = 0; i < rounds; i++) {
-            BigInteger base = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 100000, 1000000) + "");
-            BigInteger exponent = new BigInteger(PseudoRandomNumberGenerator.getRandomNumber(seed, i + 1, 2048, 65536) + "");
-            resultsFast.add(squareAndMultiplyAndMod(base, exponent, modulus));
-        }
-        end = System.currentTimeMillis();
-        System.out.println("squareAndMultiplyAndMod time: " + (end - start) + "ms");
-    }
-
     /**
      * Uses the square and multiply algorithm to calculate base^exponent
      * @param base

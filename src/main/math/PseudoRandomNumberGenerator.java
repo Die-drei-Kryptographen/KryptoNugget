@@ -11,6 +11,7 @@ import java.math.MathContext;
 public class PseudoRandomNumberGenerator {
 
     private static BigDecimal sqrtSeed = null;
+    private static int currentprecision = 0;
 
     /**
      * Produziert eine Pseudozufallszahl mithilfe des reellen Teils einer Zahl
@@ -34,6 +35,21 @@ public class PseudoRandomNumberGenerator {
      */
     public static BigInteger getRandomBigInteger(BigInteger seed, BigInteger index, BigInteger min, BigInteger max) {
         BigDecimal scale = new BigDecimal(max.subtract(min));
+        if(currentprecision < Constants.NUMBER_GENERATION_PRECISION) {
+            MathContext mathContext = new MathContext(Constants.NUMBER_GENERATION_PRECISION);
+            currentprecision = Constants.NUMBER_GENERATION_PRECISION;
+            sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
+        }
+        BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
+        factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
+        BigInteger result = factor.multiply(scale).toBigInteger().add(min);
+        return result;
+    }
+
+    // TODO?
+    /*
+    public static BigInteger getRandomUnevenBigInteger(BigInteger seed, BigInteger index, BigInteger min, BigInteger max) {
+        BigDecimal scale = new BigDecimal(max.subtract(min));
         MathContext mathContext = new MathContext(Constants.NUMBER_GENERATION_PRECISION);
         if(sqrtSeed == null) sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
         BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
@@ -41,7 +57,7 @@ public class PseudoRandomNumberGenerator {
         BigInteger result = factor.multiply(scale).toBigInteger().add(min);
         return result;
     }
-
+    */
     /**
      * Diese Methode ist rein zum Testen der Präzision erschaffen worden, Benutzung im Rest der Applikation vorher absprechen
      * @param seed darf keine Quadratzahl sein
@@ -54,8 +70,34 @@ public class PseudoRandomNumberGenerator {
     @Deprecated
     public static BigInteger getRandomBigIntegerPrecision(BigInteger seed, BigInteger index, BigInteger min, BigInteger max, int precision) {
         BigDecimal scale = new BigDecimal(max.subtract(min));
-        MathContext mathContext = new MathContext(precision);
-        BigDecimal factor = new BigDecimal(index).multiply(new BigDecimal(seed).sqrt(mathContext));
+        if(currentprecision < precision) {
+            MathContext mathContext = new MathContext(precision);
+            currentprecision = precision;
+            sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
+        }
+        BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
+        factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
+        BigInteger result = factor.multiply(scale).toBigInteger().add(min);
+        return result;
+    }
+
+    /**
+     * Generiert eine Pseudozufallszahl mit
+     * @param seed darf keine Quadratzahl sein
+     * @param index zentral inkrementierter Index der Zufallszahl
+     * @param bits Anzahl der bits der Pseudozufallszahl
+     * @return
+     */
+    public static BigInteger getRandomBigIntegerPrecision(BigInteger seed, BigInteger index, int bits) {
+        BigInteger max = FastExponentiation.squareAndMultiply(BigInteger.TWO, new BigInteger(bits + "")).subtract(BigInteger.ONE);
+        BigInteger min = FastExponentiation.squareAndMultiply(BigInteger.TWO, new BigInteger((bits - 1) + ""));
+        BigDecimal scale = new BigDecimal(max.subtract(min));
+        if(currentprecision < bits) {
+            MathContext mathContext = new MathContext(bits);
+            currentprecision = bits;
+            sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
+        }
+        BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
         BigInteger result = factor.multiply(scale).toBigInteger().add(min);
         return result;

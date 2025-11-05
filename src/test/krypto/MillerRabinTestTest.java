@@ -32,5 +32,6 @@ public class MillerRabinTestTest {
         Assert.assertEquals(false, MillerRabinTest.executeMillerRabin(new BigInteger("42069"), 40));
         Assert.assertEquals(false, MillerRabinTest.executeMillerRabin(new BigInteger("65535"), 40));
         Assert.assertEquals(false, MillerRabinTest.executeMillerRabin(new BigInteger("3333"), 40));
+        Assert.assertEquals(true, MillerRabinTest.executeMillerRabin(new BigInteger("2").pow(148).add(BigInteger.ONE).divide(new BigInteger("17")), 40));
     }
 }
