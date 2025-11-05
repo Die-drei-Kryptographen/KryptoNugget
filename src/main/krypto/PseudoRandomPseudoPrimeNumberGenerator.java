@@ -12,7 +12,7 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
         int count = 20;
         int bits = 2048;
         int rounds = 40;
-        BigInteger max = BigInteger.TWO.pow(bits);
+        BigInteger max = BigInteger.TWO.pow(bits).subtract(BigInteger.ONE);
         BigInteger min = max.divide(BigInteger.TWO);
 
         try {
@@ -25,7 +25,9 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
             System.out.println(getPseudoRandomPseudoPrimeNumber(min, max, rounds));
         }
         long end = System.currentTimeMillis();
-        System.out.println("Time needed to generate " + count + " " + bits + " bit numbers with " + rounds + " rounds: " + (end - start) + "ms");
+        System.out.println("Time needed to generate " + count + " " + bits + " bit number(s) with " + rounds + " rounds: " + (end - start) + "ms");
+        System.out.println("MillerRabin total executes: " + MillerRabinTest.millerRabinCounter);
+        System.out.println("MillerRabin executed rounds: " + MillerRabinTest.millerRabinRounds);
         System.out.println("Total number of random numbers retrieved: " + RandomnessManager.getCentralCounter());
     }
 
