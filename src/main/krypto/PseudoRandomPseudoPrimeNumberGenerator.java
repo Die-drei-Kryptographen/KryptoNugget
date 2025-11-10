@@ -39,6 +39,22 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
         return p;
     }
 
+    public static BigInteger getPseudoRandomPseudoPrimeNumber(BigInteger seed, int bits, int rounds) {
+        BigInteger p;
+        do {
+            p = RandomnessManager.getRandomNumber(seed, bits);
+        } while (!doSimplePrimeCheck(p) || !MillerRabinTest.executeMillerRabin(p, rounds));
+        return p;
+    }
+
+    public static BigInteger getPseudoRandomPseudoPrimeNumber(int bits, int rounds) {
+        BigInteger p;
+        do {
+            p = RandomnessManager.getRandomNumber(bits);
+        } while (!doSimplePrimeCheck(p) || !MillerRabinTest.executeMillerRabin(p, rounds));
+        return p;
+    }
+
     public static boolean doSimplePrimeCheck(BigInteger p) {
         if(p.mod(BigInteger.TWO).compareTo(BigInteger.ZERO) == 0) return false;
         if(p.compareTo(BigInteger.ONE) == 0) return false;
