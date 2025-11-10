@@ -1,14 +1,15 @@
 package main.ui.pages;
 
-import javafx.scene.control.Slider;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Pos;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.text.TextAlignment;
 import main.krypto.freqAnalysis;
 
 import javafx.geometry.Insets;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
@@ -21,81 +22,146 @@ import java.util.*;
 
 public class freqAnalysisPage extends VBox {
 
-    // Komponenten als private Felder
+    // Komponenten
     private final TextArea inputTextArea = new TextArea();
-    private final TextArea freqCountTextArea = new TextArea();
+    private final TextField freqCountField = new TextField();
     private final Button analyzeButton = new Button("Analyse starten");
     private final Label freqCountLabel = new Label("Größe der Buchstabengruppe");
-    private final HBox freqCountHBox = new HBox();
 
-    // BarChart Komponenten
+    // BarChart
     private final CategoryAxis xAxis = new CategoryAxis();
     private final NumberAxis yAxis = new NumberAxis();
     private final BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
 
+    // Tabelle
+    private final TableView<LetterFrequency> freqTable = new TableView<>();
+
     public freqAnalysisPage() {
 
-        // 1. Layout-Einstellungen
-        this.setPadding(new Insets(20));
-        this.setSpacing(10);
+        // --- Layout Einstellungen ---
+        this.setPadding(new Insets(50));
+        this.setSpacing(30);
+        this.setStyle("-fx-background-color: #ecf0f1;");
 
-        // 2. Komponenten konfigurieren
+        // --- Texteingabe ---
+        Label inputLabel = new Label("Texteingabe");
+        inputLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;");
+
         inputTextArea.setPromptText("Gib hier den zu analysierenden Geheimtext ein...");
         inputTextArea.setPrefHeight(150);
+        inputTextArea.setWrapText(true);
+        inputTextArea.setStyle("""
+            -fx-font-size: 16px;
+            -fx-background-radius: 15;
+            -fx-border-radius: 15;
+            -fx-border-color: #bdc3c7;
+            -fx-padding: 10;
+        """);
 
-        freqCountTextArea.setPrefHeight(30.0);
-        freqCountTextArea.setPrefWidth(30.0);
-        freqCountTextArea.setPadding(new Insets(10));
+        // --- Gruppengröße ---
+        freqCountLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
 
-        freqCountLabel.setPadding(new Insets(20));
+        freqCountField.setPrefWidth(60);
+        freqCountField.setText("1");
+        freqCountField.setStyle("""
+            -fx-font-size: 16px;
+            -fx-background-radius: 15;
+            -fx-border-radius: 15;
+            -fx-border-color: #bdc3c7;
+            -fx-padding: 6 10 6 10;
+        """);
 
-        freqCountHBox.getChildren().addAll(freqCountLabel, freqCountTextArea);
+        HBox freqCountHBox = new HBox(10, freqCountLabel, freqCountField);
+        freqCountHBox.setAlignment(Pos.CENTER_LEFT);
 
-        // BarChart konfigurieren
+        // --- Button ---
+        analyzeButton.setStyle("""
+            -fx-font-size: 16px;
+            -fx-background-color: #3498db;
+            -fx-text-fill: white;
+            -fx-background-radius: 15;
+            -fx-padding: 10 20 10 20;
+        """);
+
+        // --- BarChart ---
         xAxis.setLabel("Buchstabe");
         yAxis.setLabel("Häufigkeit (%)");
         barChart.setTitle("Häufigkeitsanalyse");
         barChart.setLegendVisible(false);
         barChart.setPrefHeight(400);
-        barChart.setAnimated(false); // Kann manchmal helfen
-        barChart.setBarGap(0.0);     // Abstand zwischen den einzelnen Balken
+        barChart.setAnimated(false);
+        barChart.setBarGap(0.0);
         barChart.setCategoryGap(5.0);
 
+        // --- Tabelle ---
+        TableColumn<LetterFrequency, String> letterCol = new TableColumn<>("Buchstabe");
+        letterCol.setCellValueFactory(new PropertyValueFactory<>("letter"));
+        letterCol.setPrefWidth(150);
+
+        TableColumn<LetterFrequency, Integer> countCol = new TableColumn<>("Häufigkeit");
+        countCol.setCellValueFactory(new PropertyValueFactory<>("count"));
+        countCol.setPrefWidth(150);
+
+        freqTable.getColumns().addAll(letterCol, countCol);
+        freqTable.setPrefWidth(300);
+        freqTable.setPrefHeight(400);
+
+        // --- Analyse Button Aktion ---
         analyzeButton.setOnAction(e -> {
-            XYChart.Series<String, Number> series = new XYChart.Series<>();
-            Map<String, Integer> freqMap = freqAnalysis.analyze(inputTextArea.getText(), Integer.parseInt(freqCountTextArea.getText()));
-
-            ArrayList<String> order = new ArrayList<String>();
-            freqMap.forEach((character, count) -> {
-                boolean inserted = false;
-                for(int i = 0; i < order.size(); i++) {
-                    if(freqMap.get(order.get(i)) < count) {
-                        order.add(i, character);
-                        inserted = true;
-                        break;
-                    }
-                }
-                if(!inserted) order.add(character);
-
-            });
-
-            for(int i = 0; i < order.size(); i++) {
-                series.getData().add(new XYChart.Data(order.get(i), freqMap.get(order.get(i))));
+            int groupSize = 1;
+            try {
+                groupSize = Integer.parseInt(freqCountField.getText());
+            } catch (NumberFormatException ex) {
+                freqCountField.setText("1");
             }
 
+            Map<String, Integer> freqMap = freqAnalysis.analyze(inputTextArea.getText(), groupSize);
+
+            // --- BarChart füllen ---
+            XYChart.Series<String, Number> series = new XYChart.Series<>();
+            List<String> order = new ArrayList<>(freqMap.keySet());
+            order.sort((a, b) -> freqMap.get(b) - freqMap.get(a));
+
+            for (String letter : order) {
+                series.getData().add(new XYChart.Data<>(letter, freqMap.get(letter)));
+            }
             barChart.getData().clear();
             barChart.getData().add(series);
 
+            // --- Tabelle füllen ---
+            ObservableList<LetterFrequency> tableData = FXCollections.observableArrayList();
+            for (String letter : order) {
+                tableData.add(new LetterFrequency(letter, freqMap.get(letter)));
+            }
+            freqTable.setItems(tableData);
         });
 
-        // Hier werden alle Komponenten zur VBox hinzugefügt
+        // --- Layout BarChart + Tabelle ---
+        HBox analysisBox = new HBox(30, barChart, freqTable);
+        analysisBox.setAlignment(Pos.CENTER);
+
+        // --- Komponenten hinzufügen ---
         this.getChildren().addAll(
-                new Label("Texteingabe"),
+                inputLabel,
                 inputTextArea,
                 freqCountHBox,
                 analyzeButton,
-                barChart
+                analysisBox
         );
+    }
+
+    // --- Hilfsklasse für Tabelle ---
+    public static class LetterFrequency {
+        private final String letter;
+        private final int count;
+
+        public LetterFrequency(String letter, int count) {
+            this.letter = letter;
+            this.count = count;
+        }
+
+        public String getLetter() { return letter; }
+        public int getCount() { return count; }
     }
 }
 
