@@ -15,6 +15,12 @@ public class RandomnessManager {
         return result;
     }
 
+    public static BigInteger getRandomNumber(BigInteger seed, BigInteger min, BigInteger max) {
+        BigInteger result = PseudoRandomNumberGenerator.getRandomBigInteger(seed, centralCounter, min, max);
+        centralCounter = centralCounter.add(BigInteger.ONE);
+        return result;
+    }
+
     public static BigInteger getRandomNumber(BigInteger seed, int bits) {
         RandomnessManager.seed = seed;
         BigInteger result = PseudoRandomNumberGenerator.getRandomBigIntegerPrecision(seed, centralCounter, bits);
