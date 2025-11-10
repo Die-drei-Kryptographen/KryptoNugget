@@ -1,13 +1,10 @@
 package main.ui.pages;
 
+import javafx.scene.control.*;
 import main.krypto.caesar;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -17,92 +14,128 @@ public class caesarPage extends VBox {
     private final TextArea inputArea = new TextArea();
     private final TextArea outputArea = new TextArea();
     private final TextField keyField = new TextField();
-    private final Button encryptBtn = new Button("Verschlüsseln");
-    private final Button decryptBtn = new Button("Entschlüsseln");
+    private final ToggleGroup modeGroup = new ToggleGroup();
+    private final Button actionBtn = new Button("Verschlüsseln");
 
     public caesarPage() {
-        // --- Layout-Einstellungen ---
-        this.getStyleClass().add("page-container"); // Gesamte Seite
-        this.setPadding(new Insets(40));
-        this.setSpacing(20);
-        this.setAlignment(Pos.TOP_CENTER); // Zentriert den Inhalt auf der Seite
+        setSpacing(30);
+        setAlignment(Pos.CENTER);
+        setPadding(new Insets(50));
+        setStyle("-fx-background-color: #ecf0f1;");
 
-        // Setze eine maximale Breite für das Formular-Element, nicht die ganze VBox
-        VBox formContainer = new VBox(15);
-        formContainer.setMaxWidth(650); // Festgelegte Breite für das Formular
-        formContainer.getStyleClass().add("caesar-form-container");
+        // --- Moduswahl ---
+        RadioButton encryptMode = new RadioButton("Verschlüsseln");
+        encryptMode.setToggleGroup(modeGroup);
+        encryptMode.setSelected(true);
 
-        // --- Komponenten-Styling und -Größe ---
-        inputArea.setPromptText("Geben Sie hier den Klartext ein...");
-        outputArea.setPromptText("Der Geheimtext wird hier erscheinen...");
+        RadioButton decryptMode = new RadioButton("Entschlüsseln");
+        decryptMode.setToggleGroup(modeGroup);
 
-        // Output ist nicht editierbar
+        HBox modeBox = new HBox(30, encryptMode, decryptMode);
+        modeBox.setAlignment(Pos.CENTER);
+
+        // --- Eingabefelder ---
+        inputArea.setPromptText("Hier den Text eingeben...");
+        inputArea.setPrefHeight(150);
+        inputArea.setWrapText(true);
+        inputArea.setStyle("""
+            -fx-font-size: 16px;
+            -fx-background-radius: 15;
+            -fx-border-radius: 15;
+            -fx-border-color: #bdc3c7;
+            -fx-padding: 10;
+        """);
+
+        outputArea.setPromptText("Hier erscheint das Ergebnis...");
+        outputArea.setPrefHeight(150);
+        outputArea.setWrapText(true);
         outputArea.setEditable(false);
+        outputArea.setStyle("""
+            -fx-font-size: 16px;
+            -fx-background-radius: 15;
+            -fx-border-radius: 15;
+            -fx-border-color: #bdc3c7;
+            -fx-padding: 10;
+        """);
 
-        // CSS-Klassen hinzufügen
-        inputArea.getStyleClass().add("code-area");
-        outputArea.getStyleClass().add("code-area");
-        keyField.getStyleClass().add("key-input");
-        encryptBtn.getStyleClass().add("action-button");
-        decryptBtn.getStyleClass().add("action-button");
-
-        // Standardgröße (kann durch CSS überschrieben werden)
-        inputArea.setPrefHeight(150.0);
-        outputArea.setPrefHeight(150.0);
-
-        // --- Schlüssel- und Button-Layout ---
+        // --- Schlüsselfeld ---
         Label keyLabel = new Label("Schlüssel (0-25)");
-        keyLabel.getStyleClass().add("input-label");
+        keyLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
-        HBox keyInputBox = new HBox(10);
-        keyField.setPrefWidth(80);
-        keyInputBox.getChildren().addAll(keyLabel, keyField);
-        keyInputBox.setAlignment(Pos.CENTER_LEFT);
+        keyField.setPrefWidth(100);
+        keyField.setStyle("""
+            -fx-font-size: 16px;
+            -fx-background-radius: 15;
+            -fx-border-radius: 15;
+            -fx-border-color: #bdc3c7;
+            -fx-padding: 6 10 6 10;
+        """);
 
-        HBox buttonBox = new HBox(20); // Abstand 20
-        buttonBox.setAlignment(Pos.CENTER_RIGHT);
+        HBox keyBox = new HBox(10, keyLabel, keyField);
+        keyBox.setAlignment(Pos.CENTER_LEFT);
 
-        // VBox.hgrow sorgt dafür, dass die HBox den gesamten Platz einnimmt
-        HBox.setHgrow(buttonBox, Priority.ALWAYS);
+        // --- Aktionsbutton ---
+        actionBtn.setStyle("""
+            -fx-font-size: 16px;
+            -fx-background-color: #3498db;
+            -fx-text-fill: white;
+            -fx-background-radius: 15;
+            -fx-padding: 10 20 10 20;
+        """);
 
-        buttonBox.getChildren().addAll(encryptBtn, decryptBtn);
+        HBox actionBox = new HBox(actionBtn);
+        actionBox.setAlignment(Pos.CENTER_RIGHT);
 
-        // Kombinierter Header für Schlüssel und Buttons (verbessert das Layout)
-        HBox controlRow = new HBox();
-        controlRow.setSpacing(50);
-        controlRow.setAlignment(Pos.CENTER_LEFT);
-        controlRow.getChildren().addAll(keyInputBox, buttonBox);
-
-        // --- Event-Handling ---
-        decryptBtn.setOnAction(e -> {
-            try {
-                int key = Integer.parseInt(keyField.getText());
-                inputArea.setText(caesar.decrypt(outputArea.getText(), key));
-            } catch (NumberFormatException ex) {
-                // Fehlermeldung anzeigen
-                inputArea.setText("FEHLER: Bitte einen gültigen Schlüssel (Zahl) eingeben.");
+        // --- Event-Handling für Moduswechsel ---
+        modeGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
+            if (encryptMode.isSelected()) {
+                actionBtn.setText("Verschlüsseln");
+                inputArea.setPromptText("Hier den Klartext eingeben...");
+                outputArea.setPromptText("Hier erscheint der Geheimtext...");
+            } else {
+                actionBtn.setText("Entschlüsseln");
+                inputArea.setPromptText("Hier den Geheimtext eingeben...");
+                outputArea.setPromptText("Hier erscheint der Klartext...");
             }
+            // --- Textfelder zurücksetzen ---
+            inputArea.clear();
+            outputArea.clear();
         });
 
-        encryptBtn.setOnAction(e -> {
+
+        // --- Aktion Button ---
+        actionBtn.setOnAction(e -> {
             try {
                 int key = Integer.parseInt(keyField.getText());
-                outputArea.setText(caesar.encrypt(inputArea.getText(), key));
+                if (encryptMode.isSelected()) {
+                    outputArea.setText(caesar.encrypt(inputArea.getText(), key));
+                } else {
+                    inputArea.setText(caesar.decrypt(outputArea.getText(), key));
+                }
             } catch (NumberFormatException ex) {
-                // Fehlermeldung anzeigen
-                outputArea.setText("FEHLER: Bitte einen gültigen Schlüssel (Zahl) eingeben.");
+                String msg = "FEHLER: Bitte einen gültigen Schlüssel (0-25) eingeben.";
+                if (encryptMode.isSelected()) outputArea.setText(msg);
+                else inputArea.setText(msg);
             }
         });
+        Label inputLabel = new Label("Eingabe");
+        inputLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;");
 
-        // --- Komponenten zur Form hinzufügen ---
-        formContainer.getChildren().addAll(
-                new Label("Klartext (Eingabe)"),
+        Label outputLabel = new Label("Ausgabe");
+        outputLabel.setStyle("-fx-font-size: 18px; -fx-text-fill: #2c3e50; -fx-font-weight: bold;");
+
+        // --- Layout zusammenbauen ---
+        VBox formBox = new VBox(20,
+                modeBox,
+                inputLabel,
                 inputArea,
-                new Label("Geheimtext (Ausgabe)"),
+                outputLabel,
                 outputArea,
-                controlRow
+                keyBox,
+                actionBox
         );
+        formBox.setAlignment(Pos.CENTER);
 
-        this.getChildren().add(formContainer);
+        getChildren().add(formBox);
     }
 }
