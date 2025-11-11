@@ -139,8 +139,8 @@ public class rsaPage extends VBox {
                 txtPublicKey.setStyle("-fx-text-fill: blue; -fx-font-size: 14px;");
                 txtPrivateKey.setStyle("-fx-text-fill: green; -fx-font-size: 14px;");
 
-                txtPublicKey.setText(keySet.getPublicKey().toString());
-                txtPrivateKey.setText(keySet.getPrivateKey().toString());
+                txtPublicKey.setText(keySet.getPublicKey().getKey().toString() + ", "+ keySet.getPublicKey().getValue().toString());
+                txtPrivateKey.setText(keySet.getPrivateKey().getKey().toString() +", " + keySet.getPrivateKey().getValue().toString());
 
             } catch (Exception ex) {
                 txtPublicKey.setText("Fehler bei der Eingabe oder Generierung!");
