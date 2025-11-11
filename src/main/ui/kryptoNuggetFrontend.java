@@ -1,5 +1,8 @@
 package main.ui;
 
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import main.ui.pages.*;
 
 import javafx.application.Application;
@@ -10,6 +13,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import javafx.scene.image.Image;
 
 public class kryptoNuggetFrontend extends Application {
 
@@ -19,100 +23,81 @@ public class kryptoNuggetFrontend extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        // Root Layout
-        root = new BorderPane();
-        root.getStyleClass().add("root-pane"); // CSS-Klasse für das gesamte Fenster
 
-        // Sidebar
+        Image icon = new Image(getClass().getResourceAsStream("/main/ui/images/kryptoIcon.png"));
+        primaryStage.getIcons().add(icon);
+
+        // --- Root Layout ---
+        root = new BorderPane();
+        root.getStyleClass().add("root-pane"); // CSS für Hintergrund etc.
+
+        // --- Sidebar ---
         sidebar = new VBox();
-        sidebar.getStyleClass().add("sidebar"); // CSS-Klasse für die Sidebar
-        sidebar.setPadding(new Insets(20, 10, 10, 10)); // Mehr Padding oben
+        sidebar.getStyleClass().add("sidebar");
+        sidebar.setPadding(new Insets(20, 10, 10, 10));
         sidebar.setSpacing(10);
 
-        // ToggleGroup für die Navigation, damit nur ein Button aktiv ist
+        // --- ToggleGroup für Navigation ---
         ToggleGroup navGroup = new ToggleGroup();
 
-        // Buttons in Sidebar
-        ToggleButton homeBtn = new ToggleButton("Home");
         ToggleButton rsaSidebarBtn = new ToggleButton("RSA-Verschlüsselung");
-        ToggleButton CaesarSidebarBtn = new ToggleButton("Caesar-Verschlüsselung");
-        ToggleButton freqAnalysisBtn = new ToggleButton("Haufigkeitsanalyse");
-        ToggleButton teamBtn = new ToggleButton("Team");
+        ToggleButton caesarSidebarBtn = new ToggleButton("Caesar-Verschlüsselung");
+        ToggleButton freqAnalysisSidebarBtn = new ToggleButton("Häufigkeitsanalyse");
+        ToggleButton millerRabinSidebarBtn = new ToggleButton("Miller-Rabin Test");
+        ToggleButton fastExponentationSidebarBtn = new ToggleButton("Schnelle Potenzierung");
+        ToggleButton randomPrimeGeneratorSidebarBtn = new ToggleButton("Primzahlen generieren");
+        ToggleButton teamSidebarBtn = new ToggleButton("Team");
 
-        // Alle Buttons der ToggleGroup hinzufügen und CSS-Klasse zuweisen
-        ToggleButton[] navButtons = {homeBtn, rsaSidebarBtn, CaesarSidebarBtn, freqAnalysisBtn, teamBtn};
+        ToggleButton[] navButtons = {rsaSidebarBtn, caesarSidebarBtn, freqAnalysisSidebarBtn, millerRabinSidebarBtn, fastExponentationSidebarBtn, randomPrimeGeneratorSidebarBtn, teamSidebarBtn};
         for (ToggleButton btn : navButtons) {
             btn.setMaxWidth(Double.MAX_VALUE);
             btn.setToggleGroup(navGroup);
             btn.getStyleClass().add("sidebar-nav-button");
         }
 
-        // Den ersten Button standardmäßig als ausgewählt festlegen
-        homeBtn.setSelected(true);
+        rsaSidebarBtn.setSelected(true);
+        sidebar.getChildren().addAll(navButtons);
+        root.setLeft(sidebar);
 
-        sidebar.getChildren().addAll(homeBtn, rsaSidebarBtn, CaesarSidebarBtn, freqAnalysisBtn, teamBtn);
-
-        // Toggle Sidebar Expand/Collapse
-        ToggleButton toggleSidebar = new ToggleButton("<<");
-        toggleSidebar.getStyleClass().add("sidebar-toggle-button");
-
-        // Ein vertikaler Abstandshalter, um den Toggle-Button nach unten zu verschieben
-        VBox.setVgrow(toggleSidebar, Priority.ALWAYS); // Lässt das Element den verfügbaren Platz einnehmen
-
-        toggleSidebar.setOnAction(e -> {
-            if(toggleSidebar.isSelected()) {
-                sidebar.setPrefWidth(60);
-                toggleSidebar.setText(">>");
-                sidebar.getChildren().forEach(node -> {
-                    if (node instanceof ToggleButton && node != toggleSidebar) {
-                        ((ToggleButton) node).setText(""); // Text der Buttons ausblenden
-                    }
-                });
-            } else {
-                sidebar.setPrefWidth(200);
-                toggleSidebar.setText("<<");
-                sidebar.getChildren().forEach(node -> {
-                    if (node instanceof ToggleButton && node != toggleSidebar) {
-                        // Text der Buttons wieder anzeigen (muss mit dem Originaltext ersetzt werden)
-                        if (node == homeBtn) ((ToggleButton) node).setText("Home");
-                        if (node == rsaSidebarBtn) ((ToggleButton) node).setText("RSA-Verschlüsselung");
-                        if (node == CaesarSidebarBtn) ((ToggleButton) node).setText("Caesar-Verschlüsselung");
-                        if (node == freqAnalysisBtn) ((ToggleButton) node).setText("Haufigkeitsanalyse");
-                        if (node == teamBtn) ((ToggleButton) node).setText("Team");
-                    }
-                });
-            }
-        });
-        sidebar.getChildren().add(toggleSidebar);
-
-
-        // Main content
+        // --- Main Content ---
         mainContent = new StackPane();
         mainContent.getStyleClass().add("main-content-pane");
 
-        // Initial content
-        Text welcomeText = new Text("Willkommen bei KryptoNugget");
-        welcomeText.getStyleClass().add("main-title"); // CSS-Klasse für den Titel
-        mainContent.getChildren().add(welcomeText);
+        // --- Dashboard: Willkommenstext + Icon ---
+        VBox dashboard = new VBox(20);
+        dashboard.setAlignment(Pos.CENTER);
 
-        // Button actions (verwenden Sie hier ein switch/case oder eine Map, um es übersichtlicher zu gestalten)
-        homeBtn.setOnAction(e -> mainContent.getChildren().setAll(new homePage()));
-        rsaSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaPage()));
-        CaesarSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new caesarPage()));
-        freqAnalysisBtn.setOnAction(e -> mainContent.getChildren().setAll(new freqAnalysisPage()));
-        teamBtn.setOnAction(e -> mainContent.getChildren().setAll(new teamPage()));
+        // Icon
+        ImageView appIcon = new ImageView(new Image(getClass().getResourceAsStream("/main/ui/images/kryptoIcon.png")));
+        appIcon.setFitWidth(128);
+        appIcon.setFitHeight(128);
 
-        // Beim Start die Home-Seite laden
-        mainContent.getChildren().setAll(new homePage());
+        // Überschrift
+        Label welcomeLabel = new Label("Willkommen bei KryptoNugget");
+        welcomeLabel.setStyle("-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
 
-        root.setLeft(sidebar);
+        dashboard.getChildren().addAll(appIcon, welcomeLabel);
+
+        mainContent.getChildren().add(dashboard);
         root.setCenter(mainContent);
 
-        // Scene & Stage
-        Scene scene = new Scene(root, 1000, 700); // Größeres Startfenster
-        scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm()); // WICHTIG: CSS einbinden
+        // --- Button Aktionen ---
+        rsaSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaPage()));
+        caesarSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new caesarPage()));
+        freqAnalysisSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new freqAnalysisPage()));
+        millerRabinSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new millerRabinPage()));
+        fastExponentationSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new fastExponentiationPage()));
+        randomPrimeGeneratorSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new randomPrimeGeneratorPage()));
+        teamSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new teamPage()));
 
-        primaryStage.setTitle("Kryptonugget");
+        // --- Scene & Stage ---
+        Scene scene = new Scene(root, 1000, 700);
+        scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
+
+        // Icon für Taskleiste + Titelleiste
+        primaryStage.getIcons().add(new Image(getClass().getResourceAsStream("/main/ui/images/kryptoIcon.png")));
+
+        primaryStage.setTitle("KryptoNugget");
         primaryStage.setScene(scene);
         primaryStage.setMaximized(true);
         primaryStage.show();
