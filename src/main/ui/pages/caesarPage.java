@@ -110,7 +110,7 @@ public class caesarPage extends VBox {
                 if (encryptMode.isSelected()) {
                     outputArea.setText(caesar.encrypt(inputArea.getText(), key));
                 } else {
-                    inputArea.setText(caesar.decrypt(outputArea.getText(), key));
+                    outputArea.setText(caesar.decrypt(inputArea.getText(), key));
                 }
             } catch (NumberFormatException ex) {
                 String msg = "FEHLER: Bitte einen gültigen Schlüssel (0-25) eingeben.";

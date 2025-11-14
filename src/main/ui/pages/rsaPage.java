@@ -7,6 +7,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import main.RandomnessManager;
 import main.krypto.RSAKeyGenerator;
 import main.krypto.RSAKeySet;
 
@@ -74,8 +75,8 @@ public class rsaPage extends VBox {
         boxRounds.setAlignment(Pos.CENTER);
 
         // --- Eingabefelder nebeneinander ---
-        HBox hbox = new HBox(40, boxSeed, boxBits, boxRounds);
-        hbox.setAlignment(Pos.CENTER);
+        HBox hboxInputs = new HBox(40, boxSeed, boxBits, boxRounds);
+        hboxInputs.setAlignment(Pos.CENTER);
 
         // --- Button ---
         Button btnGenerate = new Button("RSA-Schlüssel generieren");
@@ -86,6 +87,21 @@ public class rsaPage extends VBox {
             -fx-background-radius: 15;
             -fx-padding: 10 20 10 20;
         """);
+
+        Button btnReset = new Button("Zentralen Counter Zurücksetzen");
+        btnReset.setStyle("""
+            -fx-font-size: 16px;
+            -fx-background-color: #3498db;
+            -fx-text-fill: white;
+            -fx-background-radius: 15;
+            -fx-padding: 10 20 10 20;
+        """);
+
+        //Buttons nebeneinander
+        HBox hboxButtons = new HBox();
+        hboxButtons.getChildren().addAll(btnGenerate, btnReset);
+        hboxButtons.setSpacing(40);
+        hboxButtons.setAlignment(Pos.CENTER);
 
         // --- Ausgabe: Öffentlicher Schlüssel ---
         Label lblPublicKey = new Label("Öffentlicher Schlüssel");
@@ -127,7 +143,9 @@ public class rsaPage extends VBox {
         VBox privateKeyBox = new VBox(5, lblPrivateKey, txtPrivateKey);
         privateKeyBox.setAlignment(Pos.CENTER);
 
-        // --- Button-Action ---
+        //Beim Drücken des Buttons btnGenerate werden öffentlicher und privater Schlüssel generiert.
+        //Hier werden die Eingaben der Textfelder genommen und der Methode generate() übergeben
+        //Die Ergebnisse werden dann in den TextAreas txtPublicKey und txtPrivateKey ausgegeben
         btnGenerate.setOnAction(e -> {
             try {
                 BigInteger seed = new BigInteger(txtSeed.getText());
@@ -139,8 +157,8 @@ public class rsaPage extends VBox {
                 txtPublicKey.setStyle("-fx-text-fill: blue; -fx-font-size: 14px;");
                 txtPrivateKey.setStyle("-fx-text-fill: green; -fx-font-size: 14px;");
 
-                txtPublicKey.setText(keySet.getPublicKey().toString());
-                txtPrivateKey.setText(keySet.getPrivateKey().toString());
+                txtPublicKey.setText(keySet.getPublicKey().getKey().toString() + ", "+ keySet.getPublicKey().getValue().toString());
+                txtPrivateKey.setText(keySet.getPrivateKey().getKey().toString() +", " + keySet.getPrivateKey().getValue().toString());
 
             } catch (Exception ex) {
                 txtPublicKey.setText("Fehler bei der Eingabe oder Generierung!");
@@ -149,8 +167,12 @@ public class rsaPage extends VBox {
                 txtPrivateKey.setStyle("-fx-text-fill: orange; -fx-font-size: 14px;");
             }
         });
+        //Beim Drücken des Buttons wird der zentrale Counter zurückgesetzt, indem die Methode resetCentralCounter aufgerufen wird
+        btnReset.setOnAction(e->{
+            RandomnessManager.resetCentralCounter();
+        });
 
-        // --- Layout zusammensetzen ---
-        getChildren().addAll(hbox, btnGenerate, publicKeyBox, privateKeyBox);
+        //Hier wird das Layout der RSA Page zusammengebaut
+        getChildren().addAll(hboxInputs, hboxButtons, publicKeyBox, privateKeyBox);
     }
 }
