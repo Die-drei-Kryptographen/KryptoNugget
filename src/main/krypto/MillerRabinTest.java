@@ -56,11 +56,11 @@ public class MillerRabinTest {
     }
 
     /**
-     * Returns the largest power of two that devides into n
+     * Calculates the largest power of 2 that devides into n
      * @param n
-     * @return
+     * @return the largest power of 2 that divides into n
      */
-    private static BigInteger getLargestPowerOfTwo(BigInteger n) {
+    public static BigInteger getLargestPowerOfTwo(BigInteger n) {
         if(n.compareTo(BigInteger.ONE) == 0) return BigInteger.ZERO;
         if(n.compareTo(BigInteger.ZERO) == 0) return BigInteger.ZERO; // ohne diese zeile läuft das programm nicht gescheit durch, sonst ggf endlosschleife
         BigInteger largest = BigInteger.ZERO;

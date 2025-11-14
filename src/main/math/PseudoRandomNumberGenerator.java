@@ -46,18 +46,6 @@ public class PseudoRandomNumberGenerator {
         return result;
     }
 
-    // TODO?
-    /*
-    public static BigInteger getRandomUnevenBigInteger(BigInteger seed, BigInteger index, BigInteger min, BigInteger max) {
-        BigDecimal scale = new BigDecimal(max.subtract(min));
-        MathContext mathContext = new MathContext(Constants.NUMBER_GENERATION_PRECISION);
-        if(sqrtSeed == null) sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
-        BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
-        factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
-        BigInteger result = factor.multiply(scale).toBigInteger().add(min);
-        return result;
-    }
-    */
     /**
      * Diese Methode ist rein zum Testen der Präzision erschaffen worden, Benutzung im Rest der Applikation vorher absprechen
      * @param seed darf keine Quadratzahl sein
@@ -70,7 +58,7 @@ public class PseudoRandomNumberGenerator {
     @Deprecated
     public static BigInteger getRandomBigIntegerPrecision(BigInteger seed, BigInteger index, BigInteger min, BigInteger max, int precision) {
         BigDecimal scale = new BigDecimal(max.subtract(min));
-        if(currentprecision < precision) {
+        if(currentprecision != precision) {
             MathContext mathContext = new MathContext(precision);
             currentprecision = precision;
             sqrtSeed = new BigDecimal(seed).sqrt(mathContext);

@@ -9,15 +9,27 @@ public class RSAKeySet {
     private Pair<BigInteger, BigInteger> publicKey;
     private Pair<BigInteger, BigInteger> privateKey;
 
+    /**
+     * Creates a RSAKeySet with (n, e) as the publicKey and (n, d) as the privateKey
+     * @param n
+     * @param e
+     * @param d
+     */
     public RSAKeySet(BigInteger n, BigInteger e, BigInteger d) {
         publicKey = new Pair<>(n, e);
         privateKey = new Pair<>(n, d);
     }
 
+    /**
+     * @return the publicKey (n, e)
+     */
     public Pair<BigInteger, BigInteger> getPublicKey() {
         return publicKey;
     }
 
+    /**
+     * @return the privateKey (n, d)
+     */
     public Pair<BigInteger, BigInteger> getPrivateKey() {
         return privateKey;
     }

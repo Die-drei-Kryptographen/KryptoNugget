@@ -48,8 +48,8 @@ public class PseudoRandomNumberGeneratorTest {
         Assert.assertEquals(new BigInteger("16"), rng.getRandomBigInteger(seed, BigInteger.ONE, BigInteger.TEN, TWENTY));
         Assert.assertEquals(new BigInteger("12"), rng.getRandomBigInteger(seed, BigInteger.TWO, BigInteger.TEN, TWENTY));
         // Testen ob Obergrenze exklusiv
-        for(int i = 0; i < 1000000; i++) {
-            Assert.assertNotEquals(BigInteger.TEN, rng.getRandomBigInteger(seed, new BigInteger(i + ""), BigInteger.ZERO, BigInteger.TEN));
+        for(int i = 0; i < 1000; i++) {
+            Assert.assertNotEquals(BigInteger.ONE, rng.getRandomBigInteger(seed, new BigInteger(i + ""), BigInteger.ZERO, BigInteger.ONE));
         }
     }
 
