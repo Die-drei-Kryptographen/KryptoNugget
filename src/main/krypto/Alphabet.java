@@ -1,0 +1,40 @@
+package main.krypto;
+
+import java.util.HashMap;
+
+public class Alphabet {
+
+    private HashMap<Character, Integer> charToInt = new HashMap<>();
+    private char[] intToChar;
+
+    public Alphabet(char[] characters) {
+        intToChar = characters;
+        for(int i = 0; i < characters.length; i++) {
+            charToInt.put(intToChar[i], i);
+        }
+    }
+
+    /**
+     * If two of the same letters were given, the lengths should be different and thus make the alphabet invalid
+     * @return false if the alphabet contains one letter at least twice
+     */
+    public boolean isValid() {
+        return charToInt.size() == intToChar.length;
+    }
+
+    public int size() {
+        return intToChar.length;
+    }
+
+    public boolean containsChar(char c) {
+        return charToInt.containsKey(c);
+    }
+
+    public int getValueOfChar(char c) {
+        return charToInt.get(c);
+    }
+
+    public char getCharAtValue(int value) {
+        return intToChar[value];
+    }
+}

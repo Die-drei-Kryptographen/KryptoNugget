@@ -21,6 +21,13 @@ public class RSAKeySet {
     }
 
     /**
+     * When n = 0, the key generation failed
+     */
+    public boolean isEmpty() {
+        return publicKey.getKey().compareTo(BigInteger.ZERO) == 0;
+    }
+
+    /**
      * @return the publicKey (n, e)
      */
     public Pair<BigInteger, BigInteger> getPublicKey() {
