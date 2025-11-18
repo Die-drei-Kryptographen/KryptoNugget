@@ -8,7 +8,7 @@ import java.math.BigInteger;
 
 public class RSAKeyGenerator {
 
-    private static final int MAX_TRIES = 100000;
+    private static final int MAX_TRIES = 1000;
 
     /**
      * Generates a RSAKeySet where p and q are propable primes with bits/2 bits and e ranging from 3 to n-1
