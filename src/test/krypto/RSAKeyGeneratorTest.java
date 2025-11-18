@@ -36,4 +36,16 @@ public class RSAKeyGeneratorTest {
         Assert.assertEquals(1, publicKey.getKey().compareTo(publicKey.getValue())); // n > e
         Assert.assertEquals(1, privateKey.getKey().compareTo(privateKey.getValue())); // n > d
     }
+
+    @Test
+    public void ensureKeySetIsEmptyWhenBitsTooSmall() {
+        RSAKeySet keySet = RSAKeyGenerator.generate(2, 40);
+        Assert.assertTrue(keySet.isEmpty());
+    }
+
+    @Test
+    public void ensureKeySetIsEmptyWhenBitsUneven() {
+        RSAKeySet keySet = RSAKeyGenerator.generate(5, 40);
+        Assert.assertTrue(keySet.isEmpty());
+    }
 }
