@@ -6,14 +6,14 @@ import java.math.BigInteger;
 
 public class RSAKeySet {
 
-    private Pair<BigInteger, BigInteger> publicKey;
-    private Pair<BigInteger, BigInteger> privateKey;
+    private final Pair<BigInteger, BigInteger> publicKey;
+    private final Pair<BigInteger, BigInteger> privateKey;
 
     /**
      * Creates a RSAKeySet with (n, e) as the publicKey and (n, d) as the privateKey
-     * @param n
-     * @param e
-     * @param d
+     * @param n n
+     * @param e e
+     * @param d d
      */
     public RSAKeySet(BigInteger n, BigInteger e, BigInteger d) {
         publicKey = new Pair<>(n, e);

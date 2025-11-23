@@ -1,21 +1,18 @@
 package main.math;
 
-import main.math.PseudoRandomNumberGenerator;
-
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Vector;
 
 public class FastExponentiation {
 
-    private static HashMap<Vector<BigInteger>, BigInteger> cache = new HashMap<>();
-    private static HashMap<Vector<BigInteger>, BigInteger> cache2 = new HashMap<>();
+    private static final HashMap<Vector<BigInteger>, BigInteger> cache = new HashMap<>();
+    private static final HashMap<Vector<BigInteger>, BigInteger> cache2 = new HashMap<>();
 
     /**
      * Uses the square and multiply algorithm to calculate base^exponent
-     * @param base
-     * @param exponent
+     * @param base the base of the exponentiation
+     * @param exponent the exponent of the exponentiation
      * @return base^exponent
      */
     public static BigInteger squareAndMultiply(BigInteger base, BigInteger exponent) {
@@ -34,9 +31,9 @@ public class FastExponentiation {
     /**
      * Uses the square and multiply algorithm to calculate base^exponent mod modulus.
      * Uses caching to improves performance
-     * @param base
-     * @param exponent
-     * @param modulus
+     * @param base the base of the exponentiation
+     * @param exponent the exponent of the exponentiation
+     * @param modulus the modulus
      * @return base^exponent mod modulus
      */
     public static BigInteger squareAndMultiplyAndMod(BigInteger base, BigInteger exponent, BigInteger modulus) {

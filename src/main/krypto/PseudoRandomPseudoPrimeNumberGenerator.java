@@ -42,8 +42,9 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
      * @return null if the given range is invalid,
      * BigInteger.ZERO if the range does certainly not contain a prime number,
      * BigInteger.ONE if it did not find a prime in 2^31 tries,
-     * a propable prime number otherwise
+     * a probable prime number otherwise
      */
+    @SuppressWarnings("unused")
     public static BigInteger getPseudoRandomPseudoPrimeNumber(BigInteger seed, BigInteger min, BigInteger max, int rounds) {
         if(max.compareTo(new BigInteger("3")) <= 0) return null; // kleinste Primzahl hier ist 3, max muss einen drüber sein (exklusive)
         if(min.compareTo(max) >= 0) return null; // max <= min? => ungültig
@@ -66,7 +67,7 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
      * @return null if the given range is invalid,
      * BigInteger.ZERO if the range does certainly not contain a prime number,
      * BigInteger.ONE if it did not find a prime in 2^31 tries,
-     * a propable prime number otherwise
+     * a probable prime number otherwise
      */
     public static BigInteger getPseudoRandomPseudoPrimeNumber(BigInteger min, BigInteger max, int rounds) {
         if(max.compareTo(new BigInteger("3")) <= 0) return null; // kleinste Primzahl hier ist 3, max muss einen drüber sein (exklusive)
@@ -88,7 +89,7 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
      * @param bits >= 2 the number of bits the prime number will have
      * @param rounds the number of miller-rabin rounds
      * @return null if the given range is invalid,
-     * a propable prime number otherwise
+     * a probable prime number otherwise
      */
     public static BigInteger getPseudoRandomPseudoPrimeNumber(BigInteger seed, int bits, int rounds) {
         if(bits < 2) return null;
@@ -104,7 +105,7 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
      * @param bits >= 2 the number of bits the prime number will have
      * @param rounds the number of miller-rabin rounds
      * @return null if the given range is invalid,
-     * a propable prime number otherwise
+     * a probable prime number otherwise
      */
     public static BigInteger getPseudoRandomPseudoPrimeNumber(int bits, int rounds) {
         if(bits < 2) return null;
