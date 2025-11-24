@@ -2,7 +2,6 @@ package main.krypto;
 
 import main.RandomnessManager;
 import main.math.ExtendedEuclideanAlgorithm;
-import main.math.FastExponentiation;
 
 import java.math.BigInteger;
 
@@ -11,7 +10,7 @@ public class RSAKeyGenerator {
     private static final int MAX_TRIES = 1000;
 
     /**
-     * Generates a RSAKeySet where p and q are propable primes with bits/2 bits and e ranging from 3 to n-1
+     * Generates a RSAKeySet where p and q are probable primes with bits/2 bits and e ranging from 3 to n-1
      * @param seed the sees used for number generation
      * @param bits the number of bits for n, should be even and at least 4, otherwise returns an empty RSAKeySet
      * @param rounds the number of miller-rabin rounds for the primality test
@@ -45,7 +44,7 @@ public class RSAKeyGenerator {
     }
 
     /**
-     * Generates a RSAKeySet where p and q are propable primes with bits/2 bits and e ranging from 3 to n-1
+     * Generates a RSAKeySet where p and q are probable primes with bits/2 bits and e ranging from 3 to n-1
      * @param bits the number of bits for n, should be even and at least 4, otherwise returns an empty RSAKeySet
      * @param rounds the number of miller-rabin rounds for the primality test
      * @return a RSAKeySet which consists of two keys (public and private).

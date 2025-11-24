@@ -8,14 +8,14 @@ import java.util.HashMap;
 
 public class RSA {
 
-    private static HashMap<String, Alphabet> alphabets = new HashMap<>();
+    private static final HashMap<String, Alphabet> alphabets = new HashMap<>();
 
     /**
      * Encrypts a text in a given alphabet with the given publicKey
      * @param text the text to encrypt
      * @param alphabetName a valid alphabet that has been registered before
      * @param publicKey the public key (n, e)
-     * @return the encrpted text
+     * @return the encrypted text
      */
     public static String encrypt(String text, String alphabetName, Pair<BigInteger, BigInteger> publicKey) {
         String encrypted = "";
@@ -60,7 +60,7 @@ public class RSA {
      * Encrypts a number with the given publicKey
      * @param number the number to encrypt
      * @param publicKey the public key (n, e)
-     * @return the encrpted text
+     * @return the encrypted text
      */
     public static BigInteger encryptNumber(BigInteger number, Pair<BigInteger, BigInteger> publicKey) {
         String text = number + "";
@@ -128,10 +128,10 @@ public class RSA {
     }
 
     /**
-     * calculates the blocksize for the uncyphered text = log(n-1)/log(chars.length)
-     * @param chars
-     * @param n
-     * @return
+     * calculates the block size for the message = log(n-1)/log(chars.length)
+     * @param chars the number of characters in the alphabet
+     * @param n the modulus
+     * @return the block size for the message
      */
     public static int calculateBlockSize(int chars, BigInteger n) {
         n = n.subtract(BigInteger.ONE);
@@ -145,9 +145,10 @@ public class RSA {
 
     /**
      * Registers the given alphabet with the given namen
-     * @param name
+     * @param name the name of the alphabet
      * @param alphabet a string that contains all characters of the alphabet
      */
+    @SuppressWarnings("unused")
     public static void addAlphabet(String name, String alphabet) {
         char[] characters = new char[alphabet.length()];
         for(int i = 0; i < characters.length; i++) {
@@ -158,7 +159,7 @@ public class RSA {
 
     /**
      * Registers the given alphabet with the given name
-     * @param name
+     * @param name the name of the alphabet
      * @param chars a char[] that contains all characters of the alphabet
      */
     public static void addAlphabet(String name, char[] chars) {

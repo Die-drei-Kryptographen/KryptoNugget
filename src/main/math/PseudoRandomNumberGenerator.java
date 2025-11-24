@@ -1,9 +1,7 @@
 package main.math;
 
 import main.Constants;
-import org.junit.jupiter.api.Disabled;
 
-import javax.annotation.processing.SupportedAnnotationTypes;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
@@ -19,7 +17,7 @@ public class PseudoRandomNumberGenerator {
      * @param index zentral inkrementierter Index der Zufallszahl
      * @param min Untergrenze (inklusiv)
      * @param max Obergrenze (exklusiv)
-     * @return
+     * @return a pseudo random number
      */
     public static int getRandomNumber(int seed, int index, int min, int max) {
         return (int) Math.floor((index * Math.sqrt(seed) % 1)*(max - min)) + min;
@@ -31,7 +29,7 @@ public class PseudoRandomNumberGenerator {
      * @param index zentral inkrementierter Index der Zufallszahl
      * @param min Untergrenze (inklusiv)
      * @param max Obergrenze (exklusiv)
-     * @return
+     * @return a pseudo random number
      */
     public static BigInteger getRandomBigInteger(BigInteger seed, BigInteger index, BigInteger min, BigInteger max) {
         BigDecimal scale = new BigDecimal(max.subtract(min));
@@ -42,8 +40,7 @@ public class PseudoRandomNumberGenerator {
         }
         BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
-        BigInteger result = factor.multiply(scale).toBigInteger().add(min);
-        return result;
+        return factor.multiply(scale).toBigInteger().add(min);
     }
 
     /**
@@ -53,7 +50,7 @@ public class PseudoRandomNumberGenerator {
      * @param min Untergrenze (inklusiv)
      * @param max Obergrenze (exklusiv)
      * @param precision Einstellwert für die Präzision der Quadratwurzeloperation
-     * @return
+     * @return a pseudo random number
      */
     @Deprecated
     public static BigInteger getRandomBigIntegerPrecision(BigInteger seed, BigInteger index, BigInteger min, BigInteger max, int precision) {
@@ -65,8 +62,7 @@ public class PseudoRandomNumberGenerator {
         }
         BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
-        BigInteger result = factor.multiply(scale).toBigInteger().add(min);
-        return result;
+        return factor.multiply(scale).toBigInteger().add(min);
     }
 
     /**
@@ -74,7 +70,7 @@ public class PseudoRandomNumberGenerator {
      * @param seed darf keine Quadratzahl sein
      * @param index zentral inkrementierter Index der Zufallszahl
      * @param bits Anzahl der bits der Pseudozufallszahl
-     * @return
+     * @return a pseudo random number with the given precision
      */
     public static BigInteger getRandomBigIntegerPrecision(BigInteger seed, BigInteger index, int bits) {
         BigInteger max = FastExponentiation.squareAndMultiply(BigInteger.TWO, new BigInteger(bits + "")).subtract(BigInteger.ONE);
@@ -87,7 +83,6 @@ public class PseudoRandomNumberGenerator {
         }
         BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
-        BigInteger result = factor.multiply(scale).toBigInteger().add(min);
-        return result;
+        return factor.multiply(scale).toBigInteger().add(min);
     }
 }

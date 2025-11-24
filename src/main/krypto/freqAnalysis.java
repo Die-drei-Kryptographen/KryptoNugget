@@ -1,6 +1,5 @@
 package main.krypto;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -8,7 +7,7 @@ public class freqAnalysis {
 
     public static Map<String, Integer> analyze(String text, int n) {
 
-        TreeMap<String, Integer> distribution = new TreeMap<String, Integer>();
+        TreeMap<String, Integer> distribution = new TreeMap<>();
         text = text.toUpperCase();
         String cleaned = "";
         for(int i = 0; i < text.length(); i++) {

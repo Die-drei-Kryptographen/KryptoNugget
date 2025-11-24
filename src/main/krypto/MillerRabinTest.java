@@ -3,7 +3,6 @@ package main.krypto;
 import main.RandomnessManager;
 import main.math.ExtendedEuclideanAlgorithm;
 import main.math.FastExponentiation;
-import main.math.PseudoRandomNumberGenerator;
 
 import java.math.BigInteger;
 
@@ -13,9 +12,9 @@ public class MillerRabinTest {
     public static long millerRabinRounds = 0;
 
     /**
-     * Executes a propabilistic test whether n is prime or not
+     * Executes a probabilistic test whether n is prime or not
      * @param n an uneven number for which to test if it is prime
-     * @return whether it is propable that it is a prime
+     * @return whether it is probable that it is a prime
      */
     public static boolean executeMillerRabin(BigInteger n, int rounds) {
         millerRabinCounter++;
@@ -35,19 +34,14 @@ public class MillerRabinTest {
         BigInteger a = RandomnessManager.getRandomNumber(BigInteger.TWO, minusone);
         ExtendedEuclideanAlgorithm.Result result = ExtendedEuclideanAlgorithm.compute(a, n); // ggf durch normalen ggT ersetzen da sonst unnötige Berechnung
         if(result.gcd.compareTo(BigInteger.ONE) != 0) return false;
-        BigInteger b = FastExponentiation.squareAndMultiplyAndMod(a, d, n); // Variablenname nichtsaussagend aber egal xD
+        BigInteger b = FastExponentiation.squareAndMultiplyAndMod(a, d, n);
         if(b.compareTo(BigInteger.ONE) == 0) return true;
-        if(b.compareTo(minusone) == 0) return true; // erstes R rausgezogen (r == 0)
+        if(b.compareTo(minusone) == 0) return true; // erstes R herausgezogen (r == 0)
         if(s.compareTo(BigInteger.TWO) < 0) return false; // wenn s < 2, dann ist r < 1 und somit 0 und gerade behandelt worden
         return existsR(n, a, s, d, minusone);
     }
 
     private static boolean existsR(BigInteger n, BigInteger a, BigInteger s, BigInteger d, BigInteger minusone) {
-        /*
-        BigInteger leftover = FastExponentiation.squareAndMultiplyAndMod(a, d.multiply(BigInteger.TWO), n);
-        if(leftover.compareTo(minusone) == 0) return true;
-        if(s.compareTo(BigInteger.TWO) == 0) return false;
-         */
         for(BigInteger r = BigInteger.ONE; r.compareTo(s) < 0; r = r.add(BigInteger.ONE)) {
             BigInteger leftover = FastExponentiation.squareAndMultiplyAndMod(a, d.multiply(FastExponentiation.squareAndMultiply(BigInteger.TWO, r)), n);
             if(leftover.compareTo(minusone) == 0) return true;
@@ -56,8 +50,8 @@ public class MillerRabinTest {
     }
 
     /**
-     * Calculates the largest power of 2 that devides into n
-     * @param n
+     * Calculates the largest power of 2 that divides into n
+     * @param n The BigInteger for which to calculate the log2 of
      * @return the largest power of 2 that divides into n
      */
     public static BigInteger getLargestPowerOfTwo(BigInteger n) {

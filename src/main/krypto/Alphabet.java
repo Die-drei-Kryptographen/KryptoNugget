@@ -4,8 +4,8 @@ import java.util.HashMap;
 
 public class Alphabet {
 
-    private HashMap<Character, Integer> charToInt = new HashMap<>();
-    private char[] intToChar;
+    private final HashMap<Character, Integer> charToInt = new HashMap<>();
+    private final char[] intToChar;
 
     public Alphabet(char[] characters) {
         intToChar = characters;
@@ -18,6 +18,7 @@ public class Alphabet {
      * If two of the same letters were given, the lengths should be different and thus make the alphabet invalid
      * @return false if the alphabet contains one letter at least twice
      */
+    @SuppressWarnings("unused")
     public boolean isValid() {
         return charToInt.size() == intToChar.length;
     }
@@ -26,6 +27,7 @@ public class Alphabet {
         return intToChar.length;
     }
 
+    @SuppressWarnings("unused")
     public boolean containsChar(char c) {
         return charToInt.containsKey(c);
     }

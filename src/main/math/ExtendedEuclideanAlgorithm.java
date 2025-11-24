@@ -5,7 +5,7 @@ import java.math.BigInteger;
 /**
  * Implementiert den erweiterten euklidischen Algorithmus.
  * Berechnet den größten gemeinsamen Teiler (ggT) zweier Zahlen a und b
- * sowie die Koeffizienten x und y mit a*x + b*y = ggT(a, b)
+ * sowie die Koeffizienten x und y mit a·x + b·y = ggT(a, b)
  */
 public class ExtendedEuclideanAlgorithm {
 
@@ -28,7 +28,7 @@ public class ExtendedEuclideanAlgorithm {
 
     /**
      * Berechnet den erweiterten euklidischen Algorithmus.
-     * Liefert ggT(a, b) sowie x und y, sodass a*x + b*y = ggT(a, b)
+     * Liefert ggT(a, b) sowie x und y, sodass a·x + b·y = ggT(a, b)
      *
      * @param a Erste Zahl
      * @param b Zweite Zahl
