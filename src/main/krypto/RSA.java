@@ -22,7 +22,7 @@ public class RSA {
         Alphabet alphabet = alphabets.get(alphabetName);
         int blockSize = calculateBlockSize(alphabet.size(), publicKey.getKey());
         while(text.length() % blockSize != 0) {
-            text = alphabet.getCharAtValue(0) + text; // TODO: Padding ordentlich machen
+            text = alphabet.getCharAtValue(0) + text;
         }
         for(int i = 0; i < (text.length() / blockSize); i++) {
             String block = text.substring(i * blockSize, (i + 1) * blockSize);
@@ -104,6 +104,12 @@ public class RSA {
         return new BigInteger(decrypted);
     }
 
+    public static String stripPaddingFromMessage(String message, String alphabet) {
+        int paddingAmount = 0;
+        while(message.charAt(paddingAmount) == alphabets.get(alphabet).getFirstChar()) paddingAmount++;
+        return message.substring(paddingAmount, message.length());
+    }
+
     // g-adische Entwicklung von String zu Zahl
     private static BigInteger getBlockValue(int blockSize, String block, Alphabet alphabet) {
         BigInteger blockValue = BigInteger.ZERO;
@@ -164,5 +170,9 @@ public class RSA {
      */
     public static void addAlphabet(String name, char[] chars) {
         alphabets.put(name, new Alphabet(chars));
+    }
+
+    public static Alphabet getAlphabet(String name) {
+        return alphabets.get(name);
     }
 }

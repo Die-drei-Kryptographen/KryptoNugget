@@ -40,4 +40,10 @@ public class RSAKeySet {
     public Pair<BigInteger, BigInteger> getPrivateKey() {
         return privateKey;
     }
+
+    @Override
+    public String toString() {
+        return "RSAKeySet [publicKey=(" + publicKey.getKey() + "," + publicKey.getValue()
+                + "), privateKey=(" + privateKey.getKey() + "," + privateKey.getValue() + ")]";
+    }
 }
