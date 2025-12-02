@@ -98,12 +98,16 @@ public class freqAnalysisPage extends VBox {
         letterCol.setCellValueFactory(new PropertyValueFactory<>("letter"));
         letterCol.setPrefWidth(150);
 
-        TableColumn<LetterFrequency, Integer> countCol = new TableColumn<>("Häufigkeit");
+        TableColumn<LetterFrequency, Integer> percentageCol = new TableColumn<>("Relative Häufigkeit");
+        percentageCol.setCellValueFactory(new PropertyValueFactory<>("percentage"));
+        percentageCol.setPrefWidth(150);
+
+        TableColumn<LetterFrequency, Integer> countCol = new TableColumn<>("Absolute Häufigkeit");
         countCol.setCellValueFactory(new PropertyValueFactory<>("count"));
         countCol.setPrefWidth(150);
 
-        freqTable.getColumns().addAll(letterCol, countCol);
-        freqTable.setPrefWidth(300);
+        freqTable.getColumns().addAll(letterCol, percentageCol, countCol);
+        freqTable.setPrefWidth(450);
         freqTable.setPrefHeight(400);
 
         // --- Analyse Button Aktion ---
@@ -131,7 +135,7 @@ public class freqAnalysisPage extends VBox {
             // --- Tabelle füllen ---
             ObservableList<LetterFrequency> tableData = FXCollections.observableArrayList();
             for (String letter : order) {
-                tableData.add(new LetterFrequency(letter, freqMap.get(letter)));
+                tableData.add(new LetterFrequency(letter, freqMap.get(letter), inputTextArea.getText().length()));
             }
             freqTable.setItems(tableData);
         });
@@ -153,15 +157,18 @@ public class freqAnalysisPage extends VBox {
     // --- Hilfsklasse für Tabelle ---
     public static class LetterFrequency {
         private final String letter;
-        private final int count;
+        private final double count;
+        private final int textLength;
 
-        public LetterFrequency(String letter, int count) {
+        public LetterFrequency(String letter, int count, int textLength) {
             this.letter = letter;
-            this.count = count;
+            this.count =  count;
+            this.textLength = textLength;
         }
 
         public String getLetter() { return letter; }
-        public int getCount() { return count; }
+        public String getPercentage() { return Math.round((count/textLength)*10000.0)/100.0 + "%"; }
+        public int getCount() { return (int) count; }
     }
 }
 
