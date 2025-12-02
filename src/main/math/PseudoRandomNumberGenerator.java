@@ -9,7 +9,7 @@ import java.math.MathContext;
 public class PseudoRandomNumberGenerator {
 
     private static BigDecimal sqrtSeed = null;
-    private static int currentprecision = 0;
+    public static int currentprecision = 0;
 
     /**
      * Produziert eine Pseudozufallszahl mithilfe des reellen Teils einer Zahl

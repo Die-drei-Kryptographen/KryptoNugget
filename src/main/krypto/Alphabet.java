@@ -39,4 +39,13 @@ public class Alphabet {
     public char getCharAtValue(int value) {
         return intToChar[value];
     }
+
+    public char getFirstChar() {
+        return intToChar[0];
+    }
+
+    @Override
+    public String toString() {
+        return intToChar.toString();
+    }
 }

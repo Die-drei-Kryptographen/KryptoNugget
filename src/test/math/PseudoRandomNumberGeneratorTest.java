@@ -32,6 +32,7 @@ public class PseudoRandomNumberGeneratorTest {
     @Test
     void GenerateRandomBigIntegersWithKnownValuesInDifferentRanges() {
         PseudoRandomNumberGenerator rng = new PseudoRandomNumberGenerator();
+        rng.currentprecision = 10;
         BigInteger seed = new BigInteger("7");
         BigInteger TWENTY = new BigInteger("20");
         BigInteger HUNDRED = new BigInteger("100");
