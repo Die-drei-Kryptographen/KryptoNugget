@@ -194,10 +194,10 @@ public class BigDecimalMatrix {
         BigDecimalMatrix result = new BigDecimalMatrix(rows(), columns());
         for(int i = 0; i < rows(); i++) {
             for(int j = 0; j < columns(); j++) {
-                result.set(i, j, matrix[i][j].setScale(precision, RoundingMode.HALF_UP));
+                result.set(i, j, new BigDecimal(matrix[i][j].multiply(BigDecimal.TEN.pow(precision)).toBigInteger()).divide(BigDecimal.TEN.pow(precision)));
             }
         }
-        return this;
+        return result;
     }
 
     /**
