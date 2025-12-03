@@ -7,7 +7,6 @@ import javax.annotation.processing.Generated;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
-import java.math.RoundingMode;
 
 public class BigDecimalMatrix {
 
@@ -53,12 +52,58 @@ public class BigDecimalMatrix {
     }
 
     /**
+     *
+     * @param dimensions the dimensions of the new matrix
+     * @param rounds the number of rounds
+     * @param factors an int[] containing all wanted factors
+     * @return a new unimodular {@code BigDecimalMatrix}
+     */
+    public static BigDecimalMatrix getUnimodularMatrix(int dimensions, int rounds, int[] factors) {
+        if(dimensions < 2) return getUnitMatrix(dimensions);
+        BigDecimalMatrix u = getUnitMatrix(dimensions);
+        for(int i = 0; i < rounds; i++) {
+            int row1 = RandomnessManager.getRandomInt(0, dimensions);
+            int row2;
+            do {
+                row2 = RandomnessManager.getRandomInt(0, dimensions);
+            } while(row1 == row2);
+            BigDecimal k = BigDecimal.valueOf(factors[RandomnessManager.getRandomInt(0, factors.length)]);
+            u.setRowVector(row1, u.getRowVector(row1).add(u.getRowVector(row2).scale(k)));
+        }
+        return u;
+    }
+
+    /**
+     * Calculates the determinant of this matrix. Currently just supports 2x2 and 3x3 matrices
+     * @return the determinant of this
+     * @throws ArithmeticException if rows() != columns() or rows() not in [2, 3] or columns not in [2, 3]
+     */
+    public BigDecimal getDeterminant() {
+        if(rows() != columns()) throw new ArithmeticException("not yet supported");
+        if(rows() == 2) {
+            return matrix[0][0].multiply(matrix[1][1]).subtract(matrix[0][1].multiply(matrix[1][0]));
+        }
+        else if(rows() == 3) {
+            BigDecimal aei, bfg, cdh, ceg, bdi, afh;
+            aei = matrix[0][0].multiply(matrix[1][1]).multiply(matrix[2][2]);
+            bfg = matrix[0][1].multiply(matrix[1][2]).multiply(matrix[2][0]);
+            cdh = matrix[0][2].multiply(matrix[1][0]).multiply(matrix[2][1]);
+            ceg = matrix[0][2].multiply(matrix[1][1]).multiply(matrix[2][0]);
+            bdi = matrix[0][1].multiply(matrix[1][0]).multiply(matrix[2][2]);
+            afh = matrix[0][0].multiply(matrix[1][2]).multiply(matrix[2][1]);
+            return aei.add(bfg).add(cdh).subtract(ceg).subtract(bdi).subtract(afh);
+        }
+        else throw new ArithmeticException("not yet supported");
+    }
+
+    /**
      * Creates a 2x2 {@code BigDecimalMatrix} that can be used to rotate 2D vectors
      * @param angle the angle used for the rotation
      * @return a new 2x2 {@code BigDecimalMatrix} filled with the values needed to rotate a 2D vector
      */
     @SuppressWarnings("unused")
     public static BigDecimalMatrix getRotationMatrix2D(double angle) {
+        angle = Math.toRadians(angle);
         BigDecimal[][] matrix = new BigDecimal[2][2];
         matrix[0][0] = BigDecimal.valueOf(Math.cos(angle));
         matrix[0][1] = BigDecimal.valueOf(-Math.sin(angle));
@@ -174,6 +219,15 @@ public class BigDecimalMatrix {
     }
 
     /**
+     * Sets matrix[row] to vector.getContent()
+     * @param row the row wanted
+     * @param vector the row vector to use
+     */
+    public void setRowVector(int row, BigDecimalVector vector) {
+        matrix[row] = vector.getContent();
+    }
+
+    /**
      * @param column the column wanted
      * @return a new {@code BigDecimalVector} equal to the column vector with the index {@code column}
      */
@@ -192,9 +246,10 @@ public class BigDecimalMatrix {
      */
     public BigDecimalMatrix round(int precision) {
         BigDecimalMatrix result = new BigDecimalMatrix(rows(), columns());
+        MathContext mc = new MathContext(Constants.MATRIX_PRECISION);
         for(int i = 0; i < rows(); i++) {
             for(int j = 0; j < columns(); j++) {
-                result.set(i, j, new BigDecimal(matrix[i][j].multiply(BigDecimal.TEN.pow(precision)).toBigInteger()).divide(BigDecimal.TEN.pow(precision)));
+                result.set(i, j, new BigDecimal(matrix[i][j].multiply(BigDecimal.TEN.pow(precision)).toBigInteger()).divide(BigDecimal.TEN.pow(precision), mc));
             }
         }
         return result;
@@ -238,24 +293,6 @@ public class BigDecimalMatrix {
             }
         }
         return new BigDecimalMatrix(result) ;
-    }
-
-    /**
-     * Creates a new matrix with the result of the addition of this and other
-     * @param other a {@code BigIntegerMatrix} with the same dimensions as this one
-     * @return a new {@code BigDecimalMatrix} containing this - other
-     * @throws ArithmeticException in case of a dimension mismatch
-     */
-    public BigDecimalMatrix add(BigIntegerMatrix other) {
-        if((rows() != other.rows()) || (columns() != other.columns())) throw new ArithmeticException(
-                "Matrix dimension mismatch: " + rows() + "x" + columns() + " != " + other.rows() + "x" + other.columns());
-        BigDecimal[][] result = new BigDecimal[rows()][columns()];
-        for(int i = 0; i < rows(); i++) {
-            for(int j = 0; j < columns(); j++) {
-                result[i][j] = matrix[i][j].add(new BigDecimal(other.get(i, j)));
-            }
-        }
-        return new BigDecimalMatrix(result);
     }
 
     /**
@@ -307,7 +344,6 @@ public class BigDecimalMatrix {
         if((columns() != other.rows())) throw new ArithmeticException(
                 "Matrix dimension mismatch: a.columns():" + columns() + " != b.rows():" + other.rows());
         BigDecimalMatrix result = new BigDecimalMatrix(rows(), other.columns());
-        if(result.get(0, 0) == null) throw new NullPointerException("Knecht!");
         for(int i = 0; i < rows(); i++) {
             for(int j = 0; j < other.columns(); j++) {
                 BigDecimal sum = BigDecimal.ZERO;
@@ -423,30 +459,26 @@ public class BigDecimalMatrix {
     }
 
     /**
-     * Creates a deep copy of this matrix
-     * @return a deep copy of this matrix
-     */
-    @SuppressWarnings("unused")
-    public BigDecimalMatrix copy() {
-        BigDecimal[][] copy = new BigDecimal[rows()][columns()];
-        for (int i = 0; i < rows(); i++) {
-            for (int j = 0; j < columns(); j++) {
-                copy[i][j] = matrix[i][j];
-            }
-        }
-        return new BigDecimalMatrix(copy);
-    }
-
-    /**
      * Calculates the difference between this and other and rounds it using Constants.MATRIX_EQUALS_PRECISION
      * @param other a BigDecimalMatrix with the same dimensions as this
      * @return true if the content of the matrices is equal after rounding.
      * false if the matrix dimensions differ or if they are not approximately equal
      */
     public boolean approximatelyEquals(BigDecimalMatrix other) {
+        return approximatelyEquals(other, Constants.MATRIX_EQUALS_PRECISION);
+    }
+
+    /**
+     * Calculates the difference between this and other and rounds it using the given precision
+     * @param other a BigDecimalMatrix with the same dimensions as this
+     * @param precision the precision for which to compare the matrices
+     * @return true if the content of the matrices is equal after rounding.
+     * false if the matrix dimensions differ or if they are not approximately equal
+     */
+    public boolean approximatelyEquals(BigDecimalMatrix other, int precision) {
         if(rows() != other.rows() || columns() != other.columns()) return false;
         BigDecimalMatrix difference = subtract(other); // sollte ziemlich klein sei
-        difference = difference.round(Constants.MATRIX_EQUALS_PRECISION);
+        difference = difference.round(precision);
         return new BigDecimalMatrix(rows(), columns()).equals(difference);
     }
 

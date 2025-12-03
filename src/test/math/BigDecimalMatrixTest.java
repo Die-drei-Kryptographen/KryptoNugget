@@ -12,6 +12,29 @@ import java.math.BigInteger;
 public class BigDecimalMatrixTest {
 
     @Test
+    public void ensureEqualsWorksAsExpected() {
+        BigDecimalMatrix m0 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO}, {BigDecimal.ZERO, BigDecimal.TWO}});
+        BigDecimalMatrix m1 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO, BigDecimal.ZERO},
+                {BigDecimal.ZERO, BigDecimal.TWO, BigDecimal.ONE},
+                {BigDecimal.TWO, BigDecimal.TWO, BigDecimal.TWO}});
+        BigDecimalMatrix m2 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO}, {BigDecimal.ZERO, BigDecimal.TWO}});
+        BigDecimalMatrix m3 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO}, {BigDecimal.ONE, BigDecimal.TWO}});
+
+        // Datentypen ungleich: BigIntegerVector vs BigInteger[][] -> false
+        Assertions.assertFalse(m0.equals(new BigInteger[][]{{BigInteger.ZERO, BigInteger.ONE, BigInteger.TWO}}));
+        Assertions.assertFalse(m0.equals(m1)); // Dimension mismatch
+        Assertions.assertTrue(m0.equals(m2)); // gleicher inhalt
+        BigDecimal[][] contentM0 = m0.getContent();
+        BigDecimal[][] contentM2 = m2.getContent();
+        for(int i = 0; i < 2; i++) {
+            for(int j = 0; j < 2; j++) {
+                Assertions.assertEquals(contentM0[i][j], contentM2[i][j]);
+            }
+        }
+        Assertions.assertFalse(m0.equals(m3)); // gleich groß aber minimal unterschiedlicher inhalt
+    }
+
+    @Test
     public void ensureUnitMatricesAreCorrect() {
         BigDecimalMatrix m0 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO}, {BigDecimal.ZERO, BigDecimal.TWO}});
         BigDecimalMatrix m1 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO, BigDecimal.ZERO},
@@ -27,6 +50,43 @@ public class BigDecimalMatrixTest {
     }
 
     @Test
+    public void ensureGetDeterminantWorks() {
+        BigDecimalMatrix m0 = new BigDecimalMatrix(2, 3);
+        BigDecimalMatrix m1 = new BigDecimalMatrix(4);
+        BigDecimalMatrix m2 = BigDecimalMatrix.getUnitMatrix(3);
+
+        Assertions.assertThrows(ArithmeticException.class, m0::getDeterminant);
+        Assertions.assertThrows(ArithmeticException.class, m1::getDeterminant);
+        Assertions.assertDoesNotThrow(m2::getDeterminant);
+        Assertions.assertEquals(BigDecimal.ONE, m2.getDeterminant());
+    }
+
+    @Test
+    public void ensureUnimodularMatricesAreCorrect() {
+        int[] factors = new int[]{-3, -2, -1, 1, 2, 3};
+        BigDecimalMatrix m0 = BigDecimalMatrix.getUnimodularMatrix(2, 15, factors);
+        BigDecimalMatrix m1 = BigDecimalMatrix.getUnimodularMatrix(3, 10, factors);
+
+        System.out.println(m0);
+        System.out.println(m1);
+
+        Assertions.assertEquals(BigInteger.ONE, m0.getDeterminant().abs().toBigInteger());
+        Assertions.assertEquals(BigInteger.ONE, m1.getDeterminant().abs().toBigInteger());
+    }
+
+    @Test
+    public void ensureRotationMatricesWork() {
+        BigDecimalVector v0 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("1.23"), new BigDecimal("2.46")});
+        BigDecimalVector v1 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("2.46"), new BigDecimal("-1.23")});
+        BigDecimalMatrix right90 = BigDecimalMatrix.getRotationMatrix2D(90);
+
+        BigDecimalMatrix m0 = BigDecimalMatrix.fromRowVectors(v0).multiply(right90);
+        BigDecimalMatrix m1 = BigDecimalMatrix.fromRowVectors(v1);
+
+        Assertions.assertTrue(m0.approximatelyEquals(m1, 6));
+    }
+
+    @Test
     public void ensureConversionToBigIntegerMatrixIsCorrect() {
         BigDecimalMatrix m0 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO}, {BigDecimal.ZERO, BigDecimal.TWO}});
         BigDecimalMatrix m1 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO, BigDecimal.ZERO},
@@ -39,6 +99,25 @@ public class BigDecimalMatrixTest {
         Assertions.assertEquals("{{1, 2, 0},\n{0, 2, 1},\n{2, 2, 2}}", m1.toString());
         Assertions.assertEquals(m0.toString(), d0.toString());
         Assertions.assertEquals(m1.toString(), d1.toString());
+    }
+
+    @Test
+    public void ensureMatrixCanBeCreatedFromColumnVectors() {
+        BigDecimalVector c0 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("1.23"), new BigDecimal("2.46")});
+        BigDecimalVector c1 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("2.46"), new BigDecimal("-1.23")});
+        BigDecimalVector c2 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("-1.23"), new BigDecimal("-2.46")});
+
+        BigDecimalMatrix m0 = BigDecimalMatrix.fromColumVectors(c0);
+        BigDecimalMatrix m1 = BigDecimalMatrix.fromColumVectors(c0, c1);
+        BigDecimalMatrix m2 = BigDecimalMatrix.fromColumVectors(c0, c1, c2);
+
+        Assertions.assertEquals(1, m0.columns());
+        Assertions.assertEquals(2, m1.columns());
+        Assertions.assertEquals(3, m2.columns());
+
+        Assertions.assertEquals(m0.getColumnVector(0), m1.getColumnVector(0));
+        Assertions.assertEquals(m0.getColumnVector(0), m2.getColumnVector(0));
+        Assertions.assertEquals(m1.getColumnVector(1), m2.getColumnVector(1));
     }
 
     @Test

@@ -1,35 +1,36 @@
 package main.chat;
 
 import java.util.HashMap;
+import java.util.UUID;
 
 public class RSAChatMessage {
 
-    private String sender;
+    private UUID sender;
     /**
      * Contains all encrypted versions for all receivers.
      * Receiver -> EncryptedMessage
      */
-    private HashMap<String, String> messageReceivers = new HashMap<>();
+    private HashMap<UUID, String> messageForReceivers = new HashMap<>();
 
-    public RSAChatMessage(String sender, String messageForSender) {
+    public RSAChatMessage(UUID sender, String messageForSender) {
         this.sender = sender;
-        messageReceivers.put(sender, messageForSender);
+        messageForReceivers.put(sender, messageForSender);
     }
 
-    public void addMessageReceiver(String receiver, String messageForReceiver) {
-        messageReceivers.put(receiver, messageForReceiver);
+    public void addMessageReceiver(UUID receiver, String messageForReceiver) {
+        messageForReceivers.put(receiver, messageForReceiver);
     }
 
-    public String getMessageForReceiver(String receiver) {
-        if(!messageReceivers.containsKey(receiver)) return null;
-        return messageReceivers.get(receiver);
+    public String getMessageForReceiver(UUID receiver) {
+        if(!messageForReceivers.containsKey(receiver)) return null;
+        return messageForReceivers.get(receiver);
     }
 
-    public boolean containsReceiver(String receiver) {
-        return messageReceivers.containsKey(receiver);
+    public boolean containsReceiver(UUID receiver) {
+        return messageForReceivers.containsKey(receiver);
     }
 
-    public String getSender() {
+    public UUID getSender() {
         return sender;
     }
 }

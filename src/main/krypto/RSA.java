@@ -17,17 +17,17 @@ public class RSA {
      * @param publicKey the public key (n, e)
      * @return the encrypted text
      */
-    public static String encrypt(String text, String alphabetName, Pair<BigInteger, BigInteger> publicKey) {
+    public static String encrypt(String text, String alphabetName, RSAPublicKey publicKey) {
         String encrypted = "";
         Alphabet alphabet = alphabets.get(alphabetName);
-        int blockSize = calculateBlockSize(alphabet.size(), publicKey.getKey());
+        int blockSize = calculateBlockSize(alphabet.size(), publicKey.getN());
         while(text.length() % blockSize != 0) {
             text = alphabet.getCharAtValue(0) + text;
         }
         for(int i = 0; i < (text.length() / blockSize); i++) {
             String block = text.substring(i * blockSize, (i + 1) * blockSize);
             BigInteger blockValue = getBlockValue(blockSize, block, alphabet);
-            BigInteger cypherBlockValue = FastExponentiation.squareAndMultiplyAndMod(blockValue, publicKey.getValue(), publicKey.getKey());
+            BigInteger cypherBlockValue = FastExponentiation.squareAndMultiplyAndMod(blockValue, publicKey.getE(), publicKey.getN());
             String cypherBlock = getBlockFromValue(blockSize + 1, cypherBlockValue, alphabet);
             encrypted += cypherBlock;
         }
@@ -41,15 +41,15 @@ public class RSA {
      * @param privateKey the private key (n, d)
      * @return the decrypted text
      */
-    public static String decrypt(String text, String alphabetName, Pair<BigInteger, BigInteger> privateKey) {
+    public static String decrypt(String text, String alphabetName, RSAPrivateKey privateKey) {
         String decrypted = "";
         Alphabet alphabet = alphabets.get(alphabetName);
-        int blockSize = calculateBlockSize(alphabet.size(), privateKey.getKey()) + 1;
+        int blockSize = calculateBlockSize(alphabet.size(), privateKey.getN()) + 1;
         if(text.length() % blockSize != 0) return "Der eingegebene Text ist ungültig";
         for(int i = 0; i < (text.length() / blockSize); i++) {
             String cypherBlock = text.substring(i * blockSize, (i + 1) * blockSize);
             BigInteger cypherBlockValue = getBlockValue(blockSize, cypherBlock, alphabet);
-            BigInteger blockValue = FastExponentiation.squareAndMultiplyAndMod(cypherBlockValue, privateKey.getValue(), privateKey.getKey());
+            BigInteger blockValue = FastExponentiation.squareAndMultiplyAndMod(cypherBlockValue, privateKey.getD(), privateKey.getN());
             String block = getBlockFromValue(blockSize - 1, blockValue, alphabet);
             decrypted += block;
         }
@@ -62,22 +62,10 @@ public class RSA {
      * @param publicKey the public key (n, e)
      * @return the encrypted text
      */
-    public static BigInteger encryptNumber(BigInteger number, Pair<BigInteger, BigInteger> publicKey) {
-        String text = number + "";
-        String encrypted = "";
-        int blockSize = calculateBlockSize(10, publicKey.getKey());
-        while(text.length() % blockSize != 0) {
-            text = "0" + text;
-        }
-        for(int i = 0; i < (text.length() / blockSize); i++) {
-            String block = text.substring(i * blockSize, (i + 1) * blockSize);
-            BigInteger blockValue = new BigInteger(block);
-            BigInteger cypherBlockValue = FastExponentiation.squareAndMultiplyAndMod(blockValue, publicKey.getValue(), publicKey.getKey());
-            String cypherBlock = cypherBlockValue + "";
-            while(cypherBlock.length() != blockSize + 1) cypherBlock = "0" + cypherBlock;
-            encrypted += cypherBlock;
-        }
-        return new BigInteger(encrypted);
+    public static BigInteger encryptNumber(BigInteger number, RSAPublicKey publicKey) {
+        number = number.mod(publicKey.getN());
+        BigInteger encrypted = FastExponentiation.squareAndMultiplyAndMod(number, publicKey.getE(), publicKey.getN());
+        return encrypted;
     }
 
     /**
@@ -86,22 +74,10 @@ public class RSA {
      * @param privateKey the private key (n, d)
      * @return the decrypted text
      */
-    public static BigInteger decryptNumber(BigInteger number, Pair<BigInteger, BigInteger> privateKey) {
-        String text = number + "";
-        String decrypted = "";
-        int blockSize = calculateBlockSize(10, privateKey.getKey()) + 1;
-        while(text.length() % blockSize != 0) {
-            text = "0" + text;
-        }
-        for(int i = 0; i < (text.length() / blockSize); i++) {
-            String cypherBlock = text.substring(i * blockSize, (i + 1) * blockSize);
-            BigInteger cypherBlockValue = new BigInteger(cypherBlock);
-            BigInteger blockValue = FastExponentiation.squareAndMultiplyAndMod(cypherBlockValue, privateKey.getValue(), privateKey.getKey());
-            String block = blockValue + "";
-            while(block.length() != blockSize - 1) block = "0" + block;
-            decrypted += block;
-        }
-        return new BigInteger(decrypted);
+    public static BigInteger decryptNumber(BigInteger number, RSAPrivateKey privateKey) {
+        number = number.mod(privateKey.getN());
+        BigInteger decrypted = FastExponentiation.squareAndMultiplyAndMod(number, privateKey.getD(), privateKey.getN());
+        return decrypted;
     }
 
     public static String stripPaddingFromMessage(String message, String alphabet) {

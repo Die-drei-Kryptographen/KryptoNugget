@@ -18,9 +18,25 @@ public class PseudoRandomNumberGenerator {
      * @param min Untergrenze (inklusiv)
      * @param max Obergrenze (exklusiv)
      * @return a pseudo random number
-     */
+     */ // TODO: Deutsche Beschreibungen ersetzen
     public static int getRandomNumber(int seed, int index, int min, int max) {
         return (int) Math.floor((index * Math.sqrt(seed) % 1)*(max - min)) + min;
+    }
+
+    /**
+     * Produces a pseudo random {@code BigDecimal} using the real part of a number
+     * @param seed must not be a square number
+     * @param index the central incremented index
+     * @param min the lower bound (inclusive)
+     * @param max the upper bound (exclusive)
+     * @return a pseudo random {@code BigDecimal}
+     */
+    public static BigDecimal getRandomBigDecimal(BigInteger seed, BigInteger index, BigDecimal min, BigDecimal max) {
+        BigDecimal scale = max.subtract(min);
+        adjustPrecisionIfCurrentIsSmaller(seed, Constants.NUMBER_GENERATION_PRECISION);
+        BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
+        factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
+        return factor.multiply(scale).add(min);
     }
 
     /**
@@ -33,11 +49,7 @@ public class PseudoRandomNumberGenerator {
      */
     public static BigInteger getRandomBigInteger(BigInteger seed, BigInteger index, BigInteger min, BigInteger max) {
         BigDecimal scale = new BigDecimal(max.subtract(min));
-        if(currentprecision < Constants.NUMBER_GENERATION_PRECISION) {
-            MathContext mathContext = new MathContext(Constants.NUMBER_GENERATION_PRECISION);
-            currentprecision = Constants.NUMBER_GENERATION_PRECISION;
-            sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
-        }
+        adjustPrecisionIfCurrentIsSmaller(seed, Constants.NUMBER_GENERATION_PRECISION);
         BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
         return factor.multiply(scale).toBigInteger().add(min);
@@ -51,15 +63,11 @@ public class PseudoRandomNumberGenerator {
      * @param max Obergrenze (exklusiv)
      * @param precision Einstellwert für die Präzision der Quadratwurzeloperation
      * @return a pseudo random number
-     */
+     */ // Wird nur im Test verwendet
     @Deprecated
     public static BigInteger getRandomBigIntegerPrecision(BigInteger seed, BigInteger index, BigInteger min, BigInteger max, int precision) {
         BigDecimal scale = new BigDecimal(max.subtract(min));
-        if(currentprecision != precision) {
-            MathContext mathContext = new MathContext(precision);
-            currentprecision = precision;
-            sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
-        }
+        adjustPrecisionIfCurrentNotEquals(seed, precision);
         BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
         return factor.multiply(scale).toBigInteger().add(min);
@@ -73,16 +81,28 @@ public class PseudoRandomNumberGenerator {
      * @return a pseudo random number with the given precision
      */
     public static BigInteger getRandomBigIntegerPrecision(BigInteger seed, BigInteger index, int bits) {
-        BigInteger max = FastExponentiation.squareAndMultiply(BigInteger.TWO, new BigInteger(bits + "")).subtract(BigInteger.ONE);
+        BigInteger max = FastExponentiation.squareAndMultiply(BigInteger.TWO, new BigInteger(bits + ""));
         BigInteger min = FastExponentiation.squareAndMultiply(BigInteger.TWO, new BigInteger((bits - 1) + ""));
         BigDecimal scale = new BigDecimal(max.subtract(min));
-        if(currentprecision < bits) {
-            MathContext mathContext = new MathContext(bits);
-            currentprecision = bits;
-            sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
-        }
+        adjustPrecisionIfCurrentNotEquals(seed, bits);
         BigDecimal factor = new BigDecimal(index).multiply(sqrtSeed);
         factor = factor.subtract(new BigDecimal(factor.toBigInteger()));
         return factor.multiply(scale).toBigInteger().add(min);
+    }
+
+    private static void adjustPrecisionIfCurrentIsSmaller(BigInteger seed, int wantedPrecision) {
+        if(currentprecision < wantedPrecision) {
+            MathContext mathContext = new MathContext(wantedPrecision);
+            currentprecision = wantedPrecision;
+            sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
+        }
+    }
+
+    private static void adjustPrecisionIfCurrentNotEquals(BigInteger seed, int wantedPrecision) {
+        if(currentprecision != wantedPrecision) {
+            MathContext mathContext = new MathContext(wantedPrecision);
+            currentprecision = wantedPrecision;
+            sqrtSeed = new BigDecimal(seed).sqrt(mathContext);
+        }
     }
 }

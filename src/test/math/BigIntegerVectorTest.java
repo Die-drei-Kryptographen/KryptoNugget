@@ -7,8 +7,41 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class BigIntegerVectorTest {
+
+    @Test
+    public void ensureEqualsWorksAsExpected() {
+        BigIntegerVector v0 = new BigIntegerVector(new BigInteger[]{BigInteger.ZERO, BigInteger.ONE, BigInteger.TWO});
+        BigIntegerVector v1 = new BigIntegerVector(new BigInteger[]{BigInteger.ZERO, BigInteger.ONE, BigInteger.TWO});
+        BigIntegerVector v2 = new BigIntegerVector(new BigInteger[]{BigInteger.ZERO, BigInteger.ONE});
+        BigIntegerVector v3 = new BigIntegerVector(new BigInteger[]{BigInteger.ZERO, BigInteger.ONE, BigInteger.ONE});
+
+        // Datentypen ungleich: BigIntegerVector vs BigInteger[] -> false
+        Assertions.assertFalse(v0.equals(new BigInteger[]{BigInteger.ZERO, BigInteger.ONE, BigInteger.TWO}));
+        Assertions.assertFalse(v0.equals(v2));
+        Assertions.assertTrue(v0.equals(v1));
+        Assertions.assertFalse(v0.equals(v3));
+    }
+
+    @Test
+    public void ensureAllConstructorsWork() {
+        List<BigInteger> vecList = new ArrayList<>();
+        vecList.add(BigInteger.ONE);
+        vecList.add(BigInteger.ZERO);
+        vecList.add(BigInteger.ONE);
+        BigInteger[] vecArray = new BigInteger[]{BigInteger.ONE, BigInteger.ZERO, BigInteger.ONE};
+        BigIntegerVector v0 = new BigIntegerVector(vecList);
+        BigIntegerVector v1 = new BigIntegerVector(vecArray);
+        BigIntegerVector v2 = new BigIntegerVector(3);
+
+        Assertions.assertEquals(v0, v1);
+        Assertions.assertEquals(Arrays.toString(v0.getContent()), Arrays.toString(v1.getContent()));
+        Assertions.assertEquals("{0, 0, 0}", v2.toString());
+    }
 
     @Test
     public void ensureConversionToBigDecimalVectorWorks() {
@@ -162,6 +195,4 @@ public class BigIntegerVectorTest {
         Assertions.assertEquals(v0.crossProduct(v2).getCounter(), v2.crossProduct(v0));
         Assertions.assertEquals(v1.crossProduct(v2).getCounter(), v2.crossProduct(v1));
     }
-
-
 }

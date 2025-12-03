@@ -19,20 +19,20 @@ public class RSAChatTest {
         RSAChatParticipant bob = chat.addParticipant("bob");
         RSAChatParticipant charlie = chat.addParticipant("charlie");
         String message = "Hallo Bob, Alice hier, wie ist das Wetter so bei dir?";
-        chat.sendMessage(alice.getName(), message, bob.getName()); // Alice sendet Nachricht an Bob
+        chat.sendMessage(alice.getUUID(), message, bob.getUUID()); // Alice sendet Nachricht an Bob
 
-        RSAChatMessage lastMessageForAlice = chat.getAllMessagesForReceiver(alice.getName()).getLast(); // Alice soll ihre Nachricht ebenfalls lesen können
-        Assertions.assertEquals(message, alice.decryptMessage(lastMessageForAlice.getMessageForReceiver(alice.getName()), chat.getAlphabet()));
-        Assertions.assertEquals(alice.getName(), lastMessageForAlice.getSender()); // Alice sollte der Absender der Nachricht sein
+        RSAChatMessage lastMessageForAlice = chat.getAllMessagesForReceiver(alice.getUUID()).getLast(); // Alice soll ihre Nachricht ebenfalls lesen können
+        Assertions.assertEquals(message, alice.decryptMessage(lastMessageForAlice.getMessageForReceiver(alice.getUUID()), chat.getAlphabet()));
+        Assertions.assertEquals(alice.getUUID(), lastMessageForAlice.getSender()); // Alice sollte der Absender der Nachricht sein
 
-        RSAChatMessage lastMessageForBob = chat.getAllMessagesForReceiver(bob.getName()).getLast(); // Bob möchte die neue Nachricht lesen
-        Assertions.assertEquals(message, bob.decryptMessage(lastMessageForBob.getMessageForReceiver(bob.getName()), chat.getAlphabet()));
-        Assertions.assertNotEquals(bob.getName(), lastMessageForBob.getSender()); // Bob ist nicht der Absender der Nachricht
+        RSAChatMessage lastMessageForBob = chat.getAllMessagesForReceiver(bob.getUUID()).getLast(); // Bob möchte die neue Nachricht lesen
+        Assertions.assertEquals(message, bob.decryptMessage(lastMessageForBob.getMessageForReceiver(bob.getUUID()), chat.getAlphabet()));
+        Assertions.assertNotEquals(bob.getUUID(), lastMessageForBob.getSender()); // Bob ist nicht der Absender der Nachricht
 
-        Assertions.assertEquals(0, chat.getAllMessagesForReceiver(charlie.getName()).size()); // Charlie hat die Nachricht nicht erhalten
+        Assertions.assertEquals(0, chat.getAllMessagesForReceiver(charlie.getUUID()).size()); // Charlie hat die Nachricht nicht erhalten
         RSAChatMessage lastMessage = chat.getAllMessages().getLast();
         // Wenn Charlie sich als Bob ausgibt, kann er die Nachricht trotzdem nicht lesen, da sie mit Bobs publicKey verschlüsselt ist und nicht mit Charlies
-        Assertions.assertNotEquals(message, charlie.decryptMessage(lastMessage.getMessageForReceiver(bob.getName()), chat.getAlphabet()));
+        Assertions.assertNotEquals(message, charlie.decryptMessage(lastMessage.getMessageForReceiver(bob.getUUID()), chat.getAlphabet()));
     }
 
     @Test
@@ -43,15 +43,15 @@ public class RSAChatTest {
         RSAChatParticipant bob = chat.addParticipant("bob");
         RSAChatParticipant charlie = chat.addParticipant("charlie");
         String message = "Hallo Leute, wollen wir uns heute Nachmittag zum Grillen treffen?";
-        chat.sendMessage(alice.getName(), message, bob.getName(), charlie.getName());
+        chat.sendMessage(alice.getUUID(), message, bob.getUUID(), charlie.getUUID());
 
-        Assertions.assertEquals(1, chat.getAllMessagesForReceiver(alice.getName()).size());
-        Assertions.assertEquals(1, chat.getAllMessagesForReceiver(bob.getName()).size());
-        Assertions.assertEquals(1, chat.getAllMessagesForReceiver(charlie.getName()).size());
+        Assertions.assertEquals(1, chat.getAllMessagesForReceiver(alice.getUUID()).size());
+        Assertions.assertEquals(1, chat.getAllMessagesForReceiver(bob.getUUID()).size());
+        Assertions.assertEquals(1, chat.getAllMessagesForReceiver(charlie.getUUID()).size());
 
         RSAChatMessage lastMessage = chat.getAllMessages().getLast();
-        Assertions.assertEquals(message, alice.decryptMessage(lastMessage.getMessageForReceiver(alice.getName()), chat.getAlphabet()));
-        Assertions.assertEquals(message, bob.decryptMessage(lastMessage.getMessageForReceiver(bob.getName()), chat.getAlphabet()));
-        Assertions.assertEquals(message, charlie.decryptMessage(lastMessage.getMessageForReceiver(charlie.getName()), chat.getAlphabet()));
+        Assertions.assertEquals(message, alice.decryptMessage(lastMessage.getMessageForReceiver(alice.getUUID()), chat.getAlphabet()));
+        Assertions.assertEquals(message, bob.decryptMessage(lastMessage.getMessageForReceiver(bob.getUUID()), chat.getAlphabet()));
+        Assertions.assertEquals(message, charlie.decryptMessage(lastMessage.getMessageForReceiver(charlie.getUUID()), chat.getAlphabet()));
     }
 }
