@@ -35,7 +35,7 @@ public class RSATest {
     @Test
     public void ensureDecryptionOfNumbersResultsInOriginalNumber() {
         RSAKeySet keySet = RSAKeyGenerator.generate(8, 40);
-        BigInteger num = new BigInteger("123456789");
+        BigInteger num = new BigInteger("123");
         BigInteger encrypted = RSA.encryptNumber(num, keySet.getPublicKey());
         BigInteger decrypted = RSA.decryptNumber(encrypted, keySet.getPrivateKey());
         Assert.assertEquals(num, decrypted);

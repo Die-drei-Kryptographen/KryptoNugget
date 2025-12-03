@@ -2,12 +2,37 @@ package main;
 
 import main.math.PseudoRandomNumberGenerator;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 
 public class RandomnessManager {
 
     private static BigInteger seed = new BigInteger("42"); // 69 für first in 2s, 187 für first in 8 aber danach erstmal schnell
     private static BigInteger centralCounter = BigInteger.ONE;
+
+    /**
+     * Needed for creating unimodular matrices
+     * @param min the lower bound (inclusive)
+     * @param max the upper bound (exclusive)
+     * @return a pseudo-random int
+     */
+    public static int getRandomInt(int min, int max) {
+        int result = PseudoRandomNumberGenerator.getRandomNumber(seed.intValue(), centralCounter.intValue(), min, max);
+        centralCounter = centralCounter.add(BigInteger.ONE);
+        return result;
+    }
+
+    /**
+     * Generates a pseudo random {@code BigDecimal} using the central counter, which is incremented after each generation
+     * @param min the lower bound (inclusive)
+     * @param max the upper bound (exclusive)
+     * @return a pseudo random {@code BigDecimal}
+     */
+    public static BigDecimal getRandomNumber(BigDecimal min, BigDecimal max) {
+        BigDecimal result = PseudoRandomNumberGenerator.getRandomBigDecimal(seed, centralCounter, min, max);
+        centralCounter = centralCounter.add(BigInteger.ONE);
+        return result;
+    }
 
     /**
      * Generates a pseudo-random BigInteger with the central counter, which is incremented after generation

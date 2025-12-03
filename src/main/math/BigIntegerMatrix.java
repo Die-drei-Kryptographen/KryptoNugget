@@ -163,24 +163,6 @@ public class BigIntegerMatrix {
     }
 
     /**
-     * Creates a new matrix with the result of the addition of this and other
-     * @param other a {@code BigDecimalMatrix} with the same dimensions as this one
-     * @return a new {@code BigIntegerMatrix} containing this - other
-     * @throws ArithmeticException in case of a dimension mismatch
-     */
-    public BigIntegerMatrix add(BigDecimalMatrix other) {
-        if((rows() != other.rows()) || (columns() != other.columns())) throw new ArithmeticException(
-                "Matrix dimension mismatch: " + rows() + "x" + columns() + " != " + other.rows() + "x" + other.columns());
-        BigInteger[][] result = new BigInteger[rows()][columns()];
-        for(int i = 0; i < rows(); i++) {
-            for(int j = 0; j < columns(); j++) {
-                result[i][j] = matrix[i][j].add(other.get(i, j).toBigInteger());
-            }
-        }
-        return new BigIntegerMatrix(result);
-    }
-
-    /**
      * Calls this.add(other.getCounter())
      * @param other the other matrix with the same dimensions as this one
      * @return a new matrix containing this - other
@@ -215,7 +197,6 @@ public class BigIntegerMatrix {
         if((columns() != other.rows())) throw new ArithmeticException(
                 "Matrix dimension mismatch: a.columns():" + columns() + " != b.rows():" + other.rows());
         BigIntegerMatrix result = new BigIntegerMatrix(rows(), other.columns());
-        if(result.get(0, 0) == null) throw new NullPointerException("Knecht!");
         for(int i = 0; i < rows(); i++) {
             for(int j = 0; j < other.columns(); j++) {
                 BigInteger sum = BigInteger.ZERO;

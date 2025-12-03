@@ -11,6 +11,29 @@ import java.math.BigInteger;
 public class BigIntegerMatrixTest {
 
     @Test
+    public void ensureEqualsWorksAsExpected() {
+        BigIntegerMatrix m0 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE, BigInteger.TWO}, {BigInteger.ZERO, BigInteger.TWO}});
+        BigIntegerMatrix m1 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE, BigInteger.TWO, BigInteger.ZERO},
+                {BigInteger.ZERO, BigInteger.TWO, BigInteger.ONE},
+                {BigInteger.TWO, BigInteger.TWO, BigInteger.TWO}});
+        BigIntegerMatrix m2 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE, BigInteger.TWO}, {BigInteger.ZERO, BigInteger.TWO}});
+        BigIntegerMatrix m3 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE, BigInteger.TWO}, {BigInteger.ONE, BigInteger.TWO}});
+
+        // Datentypen ungleich: BigIntegerVector vs BigInteger[][] -> false
+        Assertions.assertFalse(m0.equals(new BigInteger[][]{{BigInteger.ZERO, BigInteger.ONE, BigInteger.TWO}}));
+        Assertions.assertFalse(m0.equals(m1)); // Dimension mismatch
+        Assertions.assertTrue(m0.equals(m2)); // gleicher inhalt
+        BigInteger[][] contentM0 = m0.getContent();
+        BigInteger[][] contentM2 = m2.getContent();
+        for(int i = 0; i < 2; i++) {
+            for(int j = 0; j < 2; j++) {
+                Assertions.assertEquals(contentM0[i][j], contentM2[i][j]);
+            }
+        }
+        Assertions.assertFalse(m0.equals(m3)); // gleich groß aber minimal unterschiedlicher inhalt
+    }
+
+    @Test
     public void ensureUnitMatricesAreCorrect() {
         BigIntegerMatrix m0 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE, BigInteger.TWO}, {BigInteger.ZERO, BigInteger.TWO}});
         BigIntegerMatrix m1 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE, BigInteger.TWO, BigInteger.ZERO},

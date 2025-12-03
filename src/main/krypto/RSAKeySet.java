@@ -6,8 +6,8 @@ import java.math.BigInteger;
 
 public class RSAKeySet {
 
-    private final Pair<BigInteger, BigInteger> publicKey;
-    private final Pair<BigInteger, BigInteger> privateKey;
+    private final RSAPublicKey publicKey;
+    private final RSAPrivateKey privateKey;
 
     /**
      * Creates a RSAKeySet with (n, e) as the publicKey and (n, d) as the privateKey
@@ -16,34 +16,34 @@ public class RSAKeySet {
      * @param d d
      */
     public RSAKeySet(BigInteger n, BigInteger e, BigInteger d) {
-        publicKey = new Pair<>(n, e);
-        privateKey = new Pair<>(n, d);
+        publicKey = new RSAPublicKey(n, e);
+        privateKey = new RSAPrivateKey(n, d);
     }
 
     /**
      * When n = 0, the key generation failed
      */
     public boolean isEmpty() {
-        return publicKey.getKey().compareTo(BigInteger.ZERO) == 0;
+        return publicKey.getN().compareTo(BigInteger.ZERO) == 0;
     }
 
     /**
      * @return the publicKey (n, e)
      */
-    public Pair<BigInteger, BigInteger> getPublicKey() {
+    public RSAPublicKey getPublicKey() {
         return publicKey;
     }
 
     /**
      * @return the privateKey (n, d)
      */
-    public Pair<BigInteger, BigInteger> getPrivateKey() {
+    public RSAPrivateKey getPrivateKey() {
         return privateKey;
     }
 
     @Override
     public String toString() {
-        return "RSAKeySet [publicKey=(" + publicKey.getKey() + "," + publicKey.getValue()
-                + "), privateKey=(" + privateKey.getKey() + "," + privateKey.getValue() + ")]";
+        return "RSAKeySet [publicKey=(" + publicKey.getN() + "," + publicKey.getE()
+                + "), privateKey=(" + privateKey.getN() + "," + privateKey.getD() + ")]";
     }
 }
