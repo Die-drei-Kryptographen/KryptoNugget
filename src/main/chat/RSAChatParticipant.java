@@ -34,6 +34,12 @@ public class RSAChatParticipant {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if(!(o instanceof RSAChatParticipant other)) return false;
+        return other.getUUID().equals(uuid);
+    }
+
+    @Override
     public String toString() {
         return "RSAParticipant [uuid=" + uuid + ", name=" + name + ", keySet=" + keySet + "]";
     }

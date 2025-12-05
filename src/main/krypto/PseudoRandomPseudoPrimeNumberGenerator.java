@@ -10,29 +10,6 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
 
     private static final int MAX_TRIES = 100000;
 
-    public static void main(String[] args) {
-        int count = 2;
-        int bits = 4096;
-        int rounds = 40;
-        BigInteger max = BigInteger.TWO.pow(bits).subtract(BigInteger.ONE);
-        BigInteger min = max.divide(BigInteger.TWO);
-
-        try {
-            TimeUnit.SECONDS.sleep(5);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-        long start = System.currentTimeMillis();
-        for(int i = 0; i < count; i++) {
-            System.out.println(getPseudoRandomPseudoPrimeNumber(min, max, rounds));
-        }
-        long end = System.currentTimeMillis();
-        System.out.println("Time needed to generate " + count + " " + bits + " bit number(s) with " + rounds + " rounds: " + (end - start) + "ms");
-        System.out.println("MillerRabin total executes: " + MillerRabinTest.millerRabinCounter);
-        System.out.println("MillerRabin executed rounds: " + MillerRabinTest.millerRabinRounds);
-        System.out.println("Total number of random numbers retrieved: " + RandomnessManager.getCentralCounter());
-    }
-
     /**
      * Generates a pseudo random pseudo prime BigInteger, does never return 2!
      * @param seed the seed used for generating pseudo prime numbers

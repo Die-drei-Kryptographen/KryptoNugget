@@ -1,8 +1,10 @@
 package test.chat;
 
 import main.chat.RSAChat;
+import main.chat.RSAChatManager;
 import main.chat.RSAChatMessage;
 import main.chat.RSAChatParticipant;
+import main.krypto.RSAKeySet;
 import main.krypto.StandardAlphabets;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -10,6 +12,36 @@ import org.junit.jupiter.api.Test;
 import java.math.BigInteger;
 
 public class RSAChatTest {
+
+    @Test
+    public void ensureChatsCanBeAddedAndRetrieved() {
+        RSAChatManager.addChat("test1", "binary", BigInteger.TWO, 6, 40);
+
+        RSAChat chat = RSAChatManager.getChat("test1");
+
+        Assertions.assertNotNull(chat);
+        Assertions.assertEquals("binary", chat.getAlphabet());
+    }
+
+    @Test
+    public void ensureParticipantsCanBeAddedAndRetrievedFromChat() {
+        RSAChat chat = new RSAChat("binary", BigInteger.TWO, 6, 40);
+        RSAChatParticipant alice = chat.addParticipant("alice");
+
+        Assertions.assertNotNull(chat.getParticipant(alice.getUUID()));
+        Assertions.assertEquals(alice, chat.getParticipant(alice.getUUID()));
+    }
+
+    @Test
+    public void ensureParticipantsBehaveAsIntended() {
+        RSAChatParticipant alice = new RSAChatParticipant("alice", new RSAKeySet(BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO));
+
+        Assertions.assertFalse(alice.equals(BigInteger.ZERO));
+        Assertions.assertEquals("alice", alice.getName());
+        Assertions.assertNotNull(alice.getUUID());
+        Assertions.assertEquals("RSAParticipant [uuid=" + alice.getUUID() + ", name=alice, keySet="
+                + "RSAKeySet [RSAPublicKey [n=0, e=0], RSAPrivateKey [n=0, d=0]]]", alice.toString());
+    }
 
     @Test
     public void ensureDirectMessageIsReadableOnlyForReceiverAndSender() {

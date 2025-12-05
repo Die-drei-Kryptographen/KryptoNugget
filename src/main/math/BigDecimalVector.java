@@ -86,10 +86,14 @@ public class BigDecimalVector {
         return scale(BigDecimal.ONE.divide(norm(), mc));
     }
 
+    // TODO: Dokumentieren
     public void round(int n) {
         MathContext mc = new MathContext(n);
         for(int i = 0; i < content.length; i++) {
-            content[i] = new BigDecimal(content[i].multiply(BigDecimal.TEN.pow(n)).toBigInteger()).divide(BigDecimal.TEN.pow(n), mc);
+            BigDecimal tmp = content[i].multiply(BigDecimal.TEN.pow(n));
+            tmp = tmp.compareTo(BigDecimal.ZERO) > 0 ? tmp.add(new BigDecimal("0.5")) : tmp.subtract(new BigDecimal("0.5"));
+            tmp = new BigDecimal(tmp.toBigInteger());
+            content[i] = tmp.divide(BigDecimal.TEN.pow(n), mc);
         }
     }
 

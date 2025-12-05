@@ -477,7 +477,7 @@ public class BigDecimalMatrix {
      */
     public boolean approximatelyEquals(BigDecimalMatrix other, int precision) {
         if(rows() != other.rows() || columns() != other.columns()) return false;
-        BigDecimalMatrix difference = subtract(other); // sollte ziemlich klein sei
+        BigDecimalMatrix difference = subtract(other); // sollte ziemlich klein sein
         difference = difference.round(precision);
         return new BigDecimalMatrix(rows(), columns()).equals(difference);
     }

@@ -43,7 +43,6 @@ public class RSAKeySet {
 
     @Override
     public String toString() {
-        return "RSAKeySet [publicKey=(" + publicKey.getN() + "," + publicKey.getE()
-                + "), privateKey=(" + privateKey.getN() + "," + privateKey.getD() + ")]";
+        return "RSAKeySet [" + publicKey + ", " + privateKey + "]";
     }
 }
