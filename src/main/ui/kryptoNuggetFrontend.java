@@ -41,6 +41,7 @@ public class kryptoNuggetFrontend extends Application {
         ToggleGroup navGroup = new ToggleGroup();
 
         ToggleButton rsaSidebarBtn = new ToggleButton("RSA-Verschlüsselung");
+        ToggleButton rsaChatSidebarBtn = new ToggleButton("RSA-Chat");
         ToggleButton caesarSidebarBtn = new ToggleButton("Caesar-Verschlüsselung");
         ToggleButton freqAnalysisSidebarBtn = new ToggleButton("Häufigkeitsanalyse");
         ToggleButton millerRabinSidebarBtn = new ToggleButton("Miller-Rabin Test");
@@ -48,7 +49,7 @@ public class kryptoNuggetFrontend extends Application {
         ToggleButton randomPrimeGeneratorSidebarBtn = new ToggleButton("Primzahlen generieren");
         ToggleButton teamSidebarBtn = new ToggleButton("Team");
 
-        ToggleButton[] navButtons = {rsaSidebarBtn, caesarSidebarBtn, freqAnalysisSidebarBtn, millerRabinSidebarBtn, fastExponentationSidebarBtn, randomPrimeGeneratorSidebarBtn, teamSidebarBtn};
+        ToggleButton[] navButtons = {rsaSidebarBtn, rsaChatSidebarBtn, caesarSidebarBtn, freqAnalysisSidebarBtn, millerRabinSidebarBtn, fastExponentationSidebarBtn, randomPrimeGeneratorSidebarBtn, teamSidebarBtn};
         for (ToggleButton btn : navButtons) {
             btn.setMaxWidth(Double.MAX_VALUE);
             btn.setToggleGroup(navGroup);
@@ -83,6 +84,7 @@ public class kryptoNuggetFrontend extends Application {
 
         // --- Button Aktionen ---
         rsaSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaPage()));
+        rsaChatSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaChatPage()));
         caesarSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new caesarPage()));
         freqAnalysisSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new freqAnalysisPage()));
         millerRabinSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new millerRabinPage()));
