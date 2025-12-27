@@ -125,4 +125,15 @@ public class PseudoRandomNumberGeneratorTest {
 
         Assertions.assertThrows(ArithmeticException.class, b0::toBigIntegerExact);
     }
+
+    @Test
+    public void ensureResetCentralCounterWorks() {
+        RandomnessManager.resetCentralCounter();
+
+        BigInteger r0 = RandomnessManager.getRandomNumber(BigInteger.ZERO, BigInteger.TEN);
+        RandomnessManager.resetCentralCounter();
+        BigInteger r1 = RandomnessManager.getRandomNumber(BigInteger.ZERO, BigInteger.TEN);
+
+        Assertions.assertEquals(0, r0.compareTo(r1));
+    }
 }

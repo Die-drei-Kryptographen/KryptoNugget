@@ -86,11 +86,37 @@ public class BigDecimalVector {
         return scale(BigDecimal.ONE.divide(norm(), mc));
     }
 
+    public BigDecimalVector round() {
+        round(Constants.ROUND_PRECISION);
+        return this;
+    }
+
+    // TODO: Dokumentieren
     public void round(int n) {
         MathContext mc = new MathContext(n);
         for(int i = 0; i < content.length; i++) {
-            content[i] = new BigDecimal(content[i].multiply(BigDecimal.TEN.pow(n)).toBigInteger()).divide(BigDecimal.TEN.pow(n), mc);
+            BigDecimal tmp = content[i].multiply(BigDecimal.TEN.pow(n));
+            tmp = new BigDecimal(tmp.toBigInteger());
+            content[i] = tmp.divide(BigDecimal.TEN.pow(n), mc);
         }
+    }
+
+    public BigDecimalVector roundToIntegers() {
+        for(int i = 0; i < content.length; i++) {
+            if(content[i].abs().compareTo(BigDecimal.ONE) < 0) {
+                boolean negativ = content[i].compareTo(BigDecimal.ZERO) < 0;
+                content[i] = content[i].abs();
+                content[i] = (content[i].compareTo(new BigDecimal(0.5)) < 0) ? BigDecimal.ZERO : BigDecimal.ONE;
+                content[i] = negativ ? content[i].negate() : content[i];
+                continue;
+            }
+            int n = content[i].toBigInteger().abs().toString().length();
+            MathContext mc = new MathContext(n);
+            BigDecimal tmp = content[i].multiply(BigDecimal.TEN.pow(n));
+            tmp = new BigDecimal(tmp.toBigInteger());
+            content[i] = tmp.divide(BigDecimal.TEN.pow(n), mc);
+        }
+        return this;
     }
 
     public void set(int index, BigDecimal value) {

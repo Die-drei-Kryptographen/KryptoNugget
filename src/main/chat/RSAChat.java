@@ -58,8 +58,8 @@ public class RSAChat {
         return participant;
     }
 
-    public RSAChatParticipant getParticipant(UUID name) {
-        return participantsByUUID.get(name);
+    public RSAChatParticipant getParticipant(UUID uuid) {
+        return participantsByUUID.get(uuid);
     }
 
     public String getAlphabet() {

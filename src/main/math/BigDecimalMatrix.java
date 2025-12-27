@@ -248,7 +248,7 @@ public class BigDecimalMatrix {
         BigDecimalMatrix result = new BigDecimalMatrix(rows(), columns());
         MathContext mc = new MathContext(Constants.MATRIX_PRECISION);
         for(int i = 0; i < rows(); i++) {
-            for(int j = 0; j < columns(); j++) {
+            for(int j = 0; j < columns(); j++) { // TODO: Anpassen
                 result.set(i, j, new BigDecimal(matrix[i][j].multiply(BigDecimal.TEN.pow(precision)).toBigInteger()).divide(BigDecimal.TEN.pow(precision), mc));
             }
         }
@@ -477,7 +477,7 @@ public class BigDecimalMatrix {
      */
     public boolean approximatelyEquals(BigDecimalMatrix other, int precision) {
         if(rows() != other.rows() || columns() != other.columns()) return false;
-        BigDecimalMatrix difference = subtract(other); // sollte ziemlich klein sei
+        BigDecimalMatrix difference = subtract(other); // sollte ziemlich klein sein
         difference = difference.round(precision);
         return new BigDecimalMatrix(rows(), columns()).equals(difference);
     }

@@ -40,8 +40,20 @@ public class RSAKeyGeneratorTest {
 
     @Test
     public void ensureKeySetIsEmptyWhenBitsTooSmall() {
-        RSAKeySet keySet = RSAKeyGenerator.generate(2, 40);
+        RSAKeySet keySet = RSAKeyGenerator.generate(2, 40); // keine primzahlen in [0, 1]
+        RSAKeySet keySet1 =  RSAKeyGenerator.generate(4, 40); // nur eine primzahl in [2, 3]
+
         Assertions.assertTrue(keySet.isEmpty());
+        Assertions.assertTrue(keySet1.isEmpty());
+    }
+
+    @Test
+    public void ensureKeySetIsEmptyWhenBitsTooSmallWithSeed() {
+        RSAKeySet keySet = RSAKeyGenerator.generate(new BigInteger("42"), 2, 40); // keine primzahlen in [0, 1]
+        RSAKeySet keySet1 =  RSAKeyGenerator.generate(new BigInteger("42"), 4, 40); // nur eine primzahl in [2, 3]
+
+        Assertions.assertTrue(keySet.isEmpty());
+        Assertions.assertTrue(keySet1.isEmpty());
     }
 
     @Test
