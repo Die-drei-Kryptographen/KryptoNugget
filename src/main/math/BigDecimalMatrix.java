@@ -248,7 +248,7 @@ public class BigDecimalMatrix {
         BigDecimalMatrix result = new BigDecimalMatrix(rows(), columns());
         MathContext mc = new MathContext(Constants.MATRIX_PRECISION);
         for(int i = 0; i < rows(); i++) {
-            for(int j = 0; j < columns(); j++) {
+            for(int j = 0; j < columns(); j++) { // TODO: Anpassen
                 result.set(i, j, new BigDecimal(matrix[i][j].multiply(BigDecimal.TEN.pow(precision)).toBigInteger()).divide(BigDecimal.TEN.pow(precision), mc));
             }
         }

@@ -216,10 +216,32 @@ public class BigDecimalVectorTest {
     public void ensureRoundWorksAsIntended() {
         BigDecimalVector v0 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("1.718953681"), new BigDecimal("2.3187256185")});
         BigDecimalVector v1 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("1.7"), new BigDecimal("2.3")});
+        BigDecimalVector v2 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("12.49"), new BigDecimal("12.50")});
+        BigDecimalVector v3 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("12"), new BigDecimal("13")});
 
         v0.round(2); // Zwei stellen: einer und zehntel
+        v2.round(2);
 
         Assertions.assertEquals(v1, v0);
+        Assertions.assertEquals(v3, v2);
+    }
+
+    @Test
+    public void ensureRoundToIntegersWorksAsIntended() {
+        BigDecimalVector v0 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("1.718953681"), new BigDecimal("2.3187256185")});
+        BigDecimalVector v1 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("2"), new BigDecimal("2")});
+        BigDecimalVector v2 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("12.49"), new BigDecimal("12.50")});
+        BigDecimalVector v3 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("12"), new BigDecimal("13")});
+        BigDecimalVector v4 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("0.2"), new BigDecimal("0.9")});
+        BigDecimalVector v5 = new BigDecimalVector(new BigDecimal[]{new BigDecimal("0"), new BigDecimal("1")});
+
+        v0.roundToIntegers();
+        v2.roundToIntegers();
+        v4.roundToIntegers();
+
+        Assertions.assertEquals(v1, v0);
+        Assertions.assertEquals(v3, v2);
+        Assertions.assertEquals(v5, v4);
     }
 
     /**
