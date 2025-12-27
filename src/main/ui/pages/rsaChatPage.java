@@ -1,473 +1,361 @@
 package main.ui.pages;
 
 import javafx.collections.FXCollections;
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
 import javafx.scene.control.*;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.*;
-import main.chat.RSAChat;
-import main.chat.RSAChatMessage;
-import main.krypto.StandardAlphabets;
+import javafx.scene.paint.Color;
+import main.chat.*;
+import main.krypto.*;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class rsaChatPage extends VBox {
 
     private RSAChat chat;
-
-    // Speichert den aktuell "angemeldeten" Benutzer
     private String currentViewer;
-    // Speichert den aktuell ausgewählten Chatpartner (Empfänger)
     private String currentReceiver;
+    private String activeAlphabetKey;
+    private boolean isNumberMode;
 
-    // Steuerelemente, die wir global benötigen
     private ListView<String> lvChatPartner;
     private ListView<RSAChatMessage> lvMessages;
     private TextField txtMessage;
     private Button btnSend;
-    private ComboBox<String> cbViewer; // Neu: Auswahl des angemeldeten Benutzers
+    private ComboBox<String> cbViewer;
+    private TextField txtSeed, txtBits, txtRounds;
+    private TextArea statusLog;
+
+    private final Map<String, UUID> nameToUUID = new HashMap<>();
 
     public rsaChatPage() {
-
         StandardAlphabets.addStandardAlphabets();
+        showMenu();
+    }
 
-        setSpacing(30);
-        setAlignment(Pos.TOP_CENTER);
-        setStyle("-fx-background-color: #eceff1; -fx-padding: 20;");
+    private void showMenu() {
+        this.chat = null;
+        this.nameToUUID.clear();
+        this.currentViewer = null;
+        this.currentReceiver = null;
 
-        //--------------------------------------------------
-        // 1) Chat-Einstellungen (wie bisher)
-        //--------------------------------------------------
+        this.getChildren().clear();
+        this.setSpacing(40);
+        this.setAlignment(Pos.CENTER);
+        this.setStyle("-fx-background-color: linear-gradient(to bottom right, #eceff1, #cfd8dc);");
 
-        TextField txtAlphabet = createTextField("Alphabet eingeben");
-        TextField txtSeed = createTextField("Seed eingeben");
-        TextField txtBits = createTextField("z. B. 1024 oder 2048");
-        TextField txtRounds = createTextField("z. B. 20");
+        Label title = new Label("RSA Chat Framework");
+        title.setStyle("-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
 
-        HBox hboxInputs1 = new HBox(40,
-                createVBox("Alphabet", txtAlphabet),
-                createVBox("Seed", txtSeed),
-                createVBox("Bits", txtBits),
-                createVBox("Runden", txtRounds)
+        VBox btnContainer = new VBox(20,
+                createMenuButton("Buchstaben-Modus (ASCII)", "#3498db"),
+                createMenuButton("Zahlen-Modus (Dezimal)", "#e67e22")
         );
-        hboxInputs1.setAlignment(Pos.CENTER);
+        btnContainer.setAlignment(Pos.CENTER);
 
-        Button btnCreateChat = createButton("Chat erstellen", "#3498db");
-        btnCreateChat.setDisable(true);
+        ((Button)btnContainer.getChildren().get(0)).setOnAction(e -> { isNumberMode = false; setupChat("ascii", "Buchstaben-Modus"); });
+        ((Button)btnContainer.getChildren().get(1)).setOnAction(e -> { isNumberMode = true; setupChat("decimal", "Zahlen-Modus"); });
 
-        //--------------------------------------------------
-        // 2) Teilnehmer hinzufügen
-        //--------------------------------------------------
+        this.getChildren().addAll(title, btnContainer);
+    }
 
-        TextField txtParticipant = createTextField("Teilnehmername");
-        Button btnAddParticipant = createButton("Teilnehmer hinzufügen", "#2ecc71");
-        btnAddParticipant.setDisable(true);
+    private void setupChat(String alphabetKey, String modeTitle) {
+        this.activeAlphabetKey = alphabetKey;
+        this.getChildren().clear();
+        this.setSpacing(25);
+        this.setPadding(new Insets(30));
+        this.setAlignment(Pos.TOP_CENTER);
+        this.setStyle("-fx-background-color: #f5f7f9;");
 
-        HBox hboxParticipants = new HBox(40, createVBox("Neuer Teilnehmer", txtParticipant), btnAddParticipant);
-        hboxParticipants.setAlignment(Pos.CENTER);
+        // --- HEADER ---
+        Button btnBack = new Button("← Modus wechseln");
+        btnBack.setStyle("-fx-background-color: #607d8b; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;");
+        btnBack.setOnAction(e -> showMenu());
 
-        //--------------------------------------------------
-        // 3) WhatsApp-Stil: Links (Viewer-Auswahl und Chatpartner-Liste)
-        //--------------------------------------------------
+        Label lblTitle = new Label(modeTitle.toUpperCase());
+        lblTitle.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #37474f;");
 
+        Button btnReset = new Button("Reset ↻");
+        btnReset.setStyle("-fx-background-color: #ef5350; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;");
+        btnReset.setOnAction(e -> { this.chat = null; this.nameToUUID.clear(); setupChat(activeAlphabetKey, modeTitle); });
+
+        HBox header = new HBox(20, btnBack, new Pane(), lblTitle, new Pane(), btnReset);
+        HBox.setHgrow(header.getChildren().get(1), Priority.ALWAYS);
+        HBox.setHgrow(header.getChildren().get(3), Priority.ALWAYS);
+        header.setAlignment(Pos.CENTER);
+
+        // --- CONFIG PANEL ---
+        if (isNumberMode) {
+            txtSeed = createTextField("7"); txtBits = createTextField("16"); txtRounds = createTextField("40");
+        } else {
+            txtSeed = createTextField(""); txtBits = createTextField("2048"); txtRounds = createTextField("40");
+        }
+
+        HBox configBox = new HBox(25, createVBox("Seed (Primzahlquelle)", txtSeed), createVBox("Bits (Sicherheit)", txtBits), createVBox("Runden (Prüfung)", txtRounds));
+        configBox.setAlignment(Pos.CENTER);
+        configBox.setStyle("-fx-background-color: white; -fx-padding: 20; -fx-background-radius: 12; -fx-border-color: #d1d9e0; -fx-border-radius: 12;");
+
+        Button btnCreateChat = createButton("Chat-Instanz initialisieren", "#2980b9");
+        btnCreateChat.setPrefWidth(320);
+
+        // --- LOG AREA ---
+        statusLog = new TextArea();
+        statusLog.setEditable(false);
+        statusLog.setPrefHeight(130);
+        statusLog.setStyle("-fx-font-family: 'Consolas', 'Monospaced'; -fx-control-inner-background: #263238; -fx-text-fill: #80cbc4; -fx-background-radius: 8;");
+        log("System bereit für " + modeTitle);
+
+        // --- PARTICIPANT PANEL ---
+        TextField txtParticipant = createTextField("");
+        txtParticipant.setPromptText("Name eingeben...");
+        Button btnAddParticipant = createButton("+ Teilnehmer", "#27ae60");
+        btnAddParticipant.setDisable(true); // Initial aus
+
+        HBox partBox = new HBox(15, createVBox("Neuer User", txtParticipant), btnAddParticipant);
+        partBox.setAlignment(Pos.BOTTOM_CENTER);
+
+        // --- MAIN CHAT AREA ---
         cbViewer = new ComboBox<>();
-        cbViewer.setPromptText("Aktiver Benutzer (Viewer)");
-        cbViewer.setPrefWidth(230);
-
+        cbViewer.setPromptText("Identität wählen...");
+        cbViewer.setMaxWidth(Double.MAX_VALUE);
 
         lvChatPartner = new ListView<>();
-        lvChatPartner.setPrefHeight(300);
-
-        // --- GEÄNDERT: Neue CellFactory für die Nachrichten-Vorschau ---
-        lvChatPartner.setCellFactory(list -> new ListCell<>() {
-            @Override
-            protected void updateItem(String partnerName, boolean empty) {
-                super.updateItem(partnerName, empty);
-
-                String viewer = currentViewer;
-                if (empty || partnerName == null || viewer == null || chat == null) {
-                    setText(null);
-                    setGraphic(null);
-                    return;
-                }
-
-                // 1. Letzte Nachricht abrufen
-                String previewText = getLastMessagePreview(viewer, partnerName);
-                if (previewText == null) {
-                    previewText = "Keine Nachrichten";
-                }
-
-                // 2. UI-Elemente erstellen (Name und Vorschau)
-                Label nameLabel = new Label(partnerName);
-                nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 16px;");
-
-                Label previewLabel = new Label(previewText);
-                previewLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: gray;");
-
-                // Sorgen Sie für Ellipsis bei langen Texten und setzen Sie die Breite (muss eventuell angepasst werden)
-                previewLabel.setMaxWidth(200);
-                previewLabel.setEllipsisString("...");
-                previewLabel.setWrapText(true);
-
-
-                VBox cellContent = new VBox(2, nameLabel, previewLabel);
-                cellContent.setPadding(new Insets(5, 10, 5, 10));
-
-                setGraphic(cellContent);
-                setText(null);
-
-                // Stil für die Trennlinie
-                setStyle("-fx-border-color: #f0f0f0; -fx-border-width: 0 0 1 0;");
-            }
-        });
-        // --- ENDE GEÄNDERT ---
-
-
-        VBox leftPanel = new VBox(10,
-                createVBox("Angemeldet als:", cbViewer),
-                new Separator(),
-                new Label("Deine Chats:"),
-                lvChatPartner
-        );
-        leftPanel.setPrefWidth(250);
-        leftPanel.setPadding(new Insets(10));
-        leftPanel.setStyle("-fx-background-color: #ffffff; -fx-border-color: #cfd8dc; -fx-border-width: 0 1 0 0;");
-        VBox.setVgrow(lvChatPartner, Priority.ALWAYS); // Liste soll wachsen
-
-        //--------------------------------------------------
-        // 4) WhatsApp-Stil: Nachrichtenbereich (Mitte)
-        //--------------------------------------------------
+        setupPartnerCellFactory();
 
         lvMessages = new ListView<>();
-        lvMessages.setStyle("-fx-background-color: #e5ddd5;");
+        lvMessages.setStyle("-fx-background-color: #eeeeee; -fx-background-radius: 10;");
+        setupMessageCellFactory();
 
-        lvMessages.setCellFactory(list -> new ListCell<>() {
-            @Override
-            protected void updateItem(RSAChatMessage msg, boolean empty) {
-                super.updateItem(msg, empty);
+        txtMessage = createTextField("");
+        txtMessage.setPromptText(isNumberMode ? "Zahl eingeben..." : "Sichere Nachricht schreiben...");
+        btnSend = createButton("Senden", "#d35400");
+        btnSend.setDisable(true); // Initial aus
 
-                // Verwende den globalen Viewer
-                String viewer = currentViewer;
-                if (empty || msg == null || viewer == null || chat == null) {
-                    setGraphic(null);
-                    setText(null);
-                    return;
-                }
+        VBox leftPanel = new VBox(18, new Label("MEINE SICHT:"), cbViewer, new Separator(), new Label("PARTNER:"), lvChatPartner);
+        leftPanel.setPrefWidth(250);
+        leftPanel.setPadding(new Insets(20));
+        leftPanel.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 10, 0, 0, 0);");
 
-                // --- KORREKTUR: Der doppelte Relevanzfilter wird entfernt! ---
-                // Die Liste (lvMessages.getItems()) wurde bereits in updateMessageView() gefiltert.
-                // Es muss nur noch die Entschlüsselbarkeit geprüft werden.
+        BorderPane chatStage = new BorderPane();
+        chatStage.setLeft(leftPanel);
+        VBox.setMargin(chatStage, new Insets(10, 0, 0, 0));
+        VBox messageArea = new VBox(12, lvMessages, new HBox(12, txtMessage, btnSend));
+        messageArea.setPadding(new Insets(0, 0, 0, 20));
+        chatStage.setCenter(messageArea);
+        VBox.setVgrow(lvMessages, Priority.ALWAYS);
+        HBox.setHgrow(txtMessage, Priority.ALWAYS);
 
-                // Wichtig: Wir verwenden den Viewer, um die Nachricht zu entschlüsseln!
-                String encrypted = msg.getMessageForReceiver(viewer);
+        this.getChildren().addAll(header, configBox, btnCreateChat, statusLog, partBox, chatStage);
 
-                // Wenn der Viewer die Nachricht nicht entschlüsseln kann (obwohl sie in der gefilterten Liste ist),
-                // muss sie trotzdem ausgeblendet werden.
-                if (encrypted == null) {
-                    setGraphic(null);
-                    setText(null);
-                    return;
-                }
-                // --- ENDE KORREKTUR ---
+        // --- VALIDIERUNGS-LOGIK ---
 
-                String decrypted = chat.decryptMessage(viewer, encrypted);
+        // 1. Initialisierung prüfen
+        Runnable checkInitInput = () -> btnCreateChat.setDisable(txtSeed.getText().trim().isEmpty() || txtBits.getText().trim().isEmpty() || txtRounds.getText().trim().isEmpty());
+        txtSeed.textProperty().addListener((o, a, b) -> checkInitInput.run());
+        txtBits.textProperty().addListener((o, a, b) -> checkInitInput.run());
+        txtRounds.textProperty().addListener((o, a, b) -> checkInitInput.run());
+        checkInitInput.run();
 
-                boolean sentByViewer = viewer.equals(msg.getSender());
-
-                // Nachricht als WhatsApp-Bubble formatieren
-                VBox bubble = new VBox(
-                        new Label("Verschlüsselt:\n" + encrypted),
-                        new Label("Entschlüsselt:\n" + decrypted)
-                );
-
-                bubble.setPadding(new Insets(10));
-                bubble.setSpacing(5);
-                bubble.setMaxWidth(400); // Etwas breiter
-                bubble.setStyle(
-                        "-fx-background-radius: 15;" +
-                                "-fx-border-radius: 15;" +
-                                "-fx-font-size: 14px;" +
-                                (sentByViewer
-                                        ? "-fx-background-color: #dcf8c6;" // Grün für eigene Nachrichten
-                                        : "-fx-background-color: #ffffff;" // Weiß für empfangene Nachrichten
-                                )
-                );
-
-                HBox wrapper = new HBox(bubble);
-                wrapper.setPadding(new Insets(5, 10, 5, 10));
-                wrapper.setAlignment(sentByViewer ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
-
-                setGraphic(wrapper);
-                setText(null);
-            }
+        // 2. Teilnehmer-Feld prüfen
+        txtParticipant.textProperty().addListener((o, a, b) -> {
+            btnAddParticipant.setDisable(b.trim().isEmpty() || chat == null);
         });
 
-        //--------------------------------------------------
-        // 5) Rechts: Nachricht senden
-        //--------------------------------------------------
+        // 3. Nachricht-Feld prüfen (Send-Button)
+        Runnable updateSendState = () -> {
+            boolean hasViewer = currentViewer != null;
+            boolean hasReceiver = currentReceiver != null;
+            boolean hasText = !txtMessage.getText().trim().isEmpty();
+            btnSend.setDisable(!(hasViewer && hasReceiver && hasText));
+        };
+        txtMessage.textProperty().addListener((o, a, b) -> updateSendState.run());
 
-        txtMessage = createTextField("Nachricht eingeben");
-        HBox.setHgrow(txtMessage, Priority.ALWAYS); // Textfeld soll wachsen
-
-        btnSend = createButton("Senden", "#e67e22");
-        btnSend.setDisable(true); // Deaktiviert, bis Chatpartner gewählt ist
-
-        HBox hboxMessage = new HBox(20, txtMessage, btnSend);
-        hboxMessage.setAlignment(Pos.CENTER);
-        hboxMessage.setPadding(new Insets(10, 10, 0, 10));
-
-        //--------------------------------------------------
-        // 6) Rechts-Unten: Status-Log
-        //--------------------------------------------------
-
-        TextArea statusLog = new TextArea();
-        statusLog.setEditable(false);
-        statusLog.setPrefHeight(100);
-        statusLog.setPrefWidth(300); // Definiert die Breite der Log-Spalte
-
-        VBox rightLog = new VBox(10, new Label("Status Log:"), statusLog);
-        rightLog.setPadding(new Insets(10));
-        rightLog.setStyle("-fx-background-color: #f5f5f5; -fx-border-color: #cfd8dc; -fx-border-width: 0 0 0 1;");
-
-        //--------------------------------------------------
-        // 7) Layout: WhatsApp-Middleware
-        //--------------------------------------------------
-
-        VBox centerArea = new VBox(0, lvMessages, hboxMessage);
-        VBox.setVgrow(lvMessages, Priority.ALWAYS);
-
-        BorderPane chatPane = new BorderPane();
-        chatPane.setLeft(leftPanel);
-        chatPane.setCenter(centerArea);
-        chatPane.setRight(rightLog); // Log auf der rechten Seite
-        VBox.setVgrow(chatPane, Priority.ALWAYS);
-
-        //--------------------------------------------------
-        // Root-Layout beibehalten
-        //--------------------------------------------------
-
-        getChildren().addAll(
-                hboxInputs1,
-                btnCreateChat,
-                hboxParticipants,
-                chatPane
-        );
-        VBox.setVgrow(chatPane, Priority.ALWAYS); // BorderPane soll wachsen
-
-        //--------------------------------------------------
-        // Listener und Aktionen
-        //--------------------------------------------------
-
-        txtAlphabet.textProperty().addListener((o, a, b) -> updateCreateChatButton(txtAlphabet, txtSeed, txtBits, txtRounds, btnCreateChat));
-        txtSeed.textProperty().addListener((o, a, b) -> updateCreateChatButton(txtAlphabet, txtSeed, txtBits, txtRounds, btnCreateChat));
-        txtBits.textProperty().addListener((o, a, b) -> updateCreateChatButton(txtAlphabet, txtSeed, txtBits, txtRounds, btnCreateChat));
-        txtRounds.textProperty().addListener((o, a, b) -> updateCreateChatButton(txtAlphabet, txtSeed, txtBits, txtRounds, btnCreateChat));
-
-        txtParticipant.textProperty().addListener((o, a, b) -> btnAddParticipant.setDisable(b.isEmpty()));
-        txtMessage.textProperty().addListener((o, a, b) -> updateSendButton(btnSend));
-
-        List<String> participants = new ArrayList<>();
+        // --- BUTTON ACTIONS ---
 
         btnCreateChat.setOnAction(e -> {
-            chat = new RSAChat(
-                    txtAlphabet.getText(),
-                    new BigInteger(txtSeed.getText()),
-                    Integer.parseInt(txtBits.getText()),
-                    Integer.parseInt(txtRounds.getText())
-            );
-            statusLog.appendText("Chat erstellt.\n");
+            try {
+                int bVal = Integer.parseInt(txtBits.getText().trim());
+                if (bVal < 12) { log("❌ Fehler: Min. 12 Bits nötig."); return; }
+                chat = new RSAChat(activeAlphabetKey, new BigInteger(txtSeed.getText().trim()), bVal, Integer.parseInt(txtRounds.getText().trim()));
+                log("✅ Chat-Instanz initialisiert.");
+                btnCreateChat.setDisable(true);
+                // Teilnehmer-Button aktivieren, falls Text schon drin steht
+                if (!txtParticipant.getText().trim().isEmpty()) btnAddParticipant.setDisable(false);
+            } catch (Exception ex) { log("❌ Init-Fehler: " + ex.getMessage()); }
         });
 
         btnAddParticipant.setOnAction(e -> {
             String name = txtParticipant.getText().trim();
-            if (!name.isEmpty() && chat.getParticipant(name) == null) {
-                chat.addParticipant(name);
-
-                participants.add(name);
-
-                // Aktualisiere alle Listen mit Teilnehmern
-                cbViewer.setItems(FXCollections.observableArrayList(participants));
-
-                statusLog.appendText("Teilnehmer hinzugefügt: " + name + "\n");
-                txtParticipant.clear();
+            if (!name.isEmpty() && chat != null) {
+                this.getScene().setCursor(Cursor.WAIT);
+                btnAddParticipant.setDisable(true);
+                log("⏳ Generiere RSA-Keys für '" + name + "'...");
+                Task<RSAChatParticipant> task = new Task<>() { @Override protected RSAChatParticipant call() { return chat.addParticipant(name); } };
+                task.setOnSucceeded(ev -> {
+                    RSAChatParticipant p = task.getValue();
+                    nameToUUID.put(name, p.getUUID());
+                    cbViewer.getItems().add(name);
+                    log("✅ Teilnehmer '" + name + "' bereit.");
+                    this.getScene().setCursor(Cursor.DEFAULT);
+                    txtParticipant.clear();
+                });
+                new Thread(task).start();
             }
         });
 
-        // 1. Viewer-Auswahl (Wer ist angemeldet?)
-        cbViewer.valueProperty().addListener((obs, oldViewer, newViewer) -> {
-            currentViewer = newViewer;
-            if (newViewer != null) {
-                // Filtere alle anderen Teilnehmer, die nicht der Viewer selbst sind
-                List<String> chatPartners = participants.stream()
-                        .filter(p -> !p.equals(newViewer))
-                        .collect(Collectors.toList());
+        cbViewer.setOnAction(e -> { currentViewer = cbViewer.getValue(); updatePartnerList(); updateMessageView(); updateSendState.run(); });
+        lvChatPartner.getSelectionModel().selectedItemProperty().addListener((o, a, n) -> { currentReceiver = n; updateMessageView(); updateSendState.run(); });
 
-                lvChatPartner.setItems(FXCollections.observableArrayList(chatPartners));
-
-                // WICHTIG: Die Chatpartner-Liste muss beim Viewer-Wechsel neu gezeichnet werden,
-                // damit die Vorschauen aktualisiert werden.
-                lvChatPartner.refresh();
-
-                // Setze den Chat-Status zurück, wenn der Viewer wechselt
-                lvMessages.getItems().clear();
-                currentReceiver = null;
-                updateSendButton(btnSend);
-
-                statusLog.appendText("Viewer gewechselt zu: " + newViewer + "\n");
-            }
-        });
-
-        // 2. Chatpartner-Auswahl (Auf welchen Chat klicke ich?)
-        lvChatPartner.getSelectionModel().selectedItemProperty().addListener((obs, oldReceiver, newReceiver) -> {
-            currentReceiver = newReceiver;
-            if (newReceiver != null && currentViewer != null && chat != null) {
-                updateSendButton(btnSend);
-                txtMessage.setDisable(false);
-
-                updateMessageView();
-                statusLog.appendText("Chat ausgewählt: " + currentViewer + " <-> " + newReceiver + "\n");
-            } else {
-                btnSend.setDisable(true);
-                txtMessage.setDisable(true);
-            }
-        });
-
-        // 3. Sende-Aktion
         btnSend.setOnAction(e -> {
-            String sender = currentViewer;
-            String receiver = currentReceiver;
-            String msg = txtMessage.getText().trim();
-
-            if (sender != null && receiver != null && !msg.isEmpty()) {
-                chat.sendMessage(sender, msg, receiver);
-
+            try {
+                String input = txtMessage.getText();
+                if (isNumberMode) new BigInteger(input);
+                chat.sendMessage(nameToUUID.get(currentViewer), input, nameToUUID.get(currentReceiver));
                 txtMessage.clear();
-                updateMessageView(); // Aktualisiere die Nachrichtenansicht
-
-                // WICHTIG: Aktualisiere die Chatpartner-Liste, um die neue Vorschau anzuzeigen!
-                lvChatPartner.refresh();
-            }
+                updateMessageView();
+            } catch (Exception ex) { log("❌ Fehler: Nur Zahlen erlaubt!"); }
         });
-
-        // Initialisiere: Deaktiviere das Senden, bis Viewer und Receiver gewählt sind
-        txtMessage.setDisable(true);
     }
 
-    // ----------------------------------------------
-    // Hilfsfunktionen
-    // ----------------------------------------------
-
-    /**
-     * Sucht die letzte lesbare Nachricht zwischen zwei Teilnehmern und gibt eine kurze Vorschau zurück.
-     */
-    private String getLastMessagePreview(String viewer, String partner) {
-        if (chat == null || viewer == null || partner == null) return null;
-
-        List<RSAChatMessage> allMessages = chat.getAllMessages();
-
-        // Starte von der neuesten Nachricht
-        for (int i = allMessages.size() - 1; i >= 0; i--) {
-            RSAChatMessage msg = allMessages.get(i);
-            String sender = msg.getSender();
-
-            // Prüfe auf Relevanz: (Viewer -> Partner) ODER (Partner -> Viewer)
-            boolean isRelevant = (sender.equals(viewer) && msg.containsReceiver(partner)) ||
-                    (sender.equals(partner) && msg.containsReceiver(viewer));
-
-            if (isRelevant) {
-                // Wenn die Nachricht relevant ist, entschlüssele sie aus Sicht des Viewers
-                String encrypted = msg.getMessageForReceiver(viewer);
-                if (encrypted != null) {
-                    // Entschlüsseln und den Text als Vorschau zurückgeben
-                    String decrypted = chat.decryptMessage(viewer, encrypted);
-
-                    // Füge "Du: " hinzu, wenn es die eigene Nachricht ist
-                    String prefix = sender.equals(viewer) ? "Du: " : "";
-
-                    // Begrenze die Länge für die Vorschau
-                    int maxLength = 30;
-                    if (decrypted.length() > maxLength) {
-                        return prefix + decrypted.substring(0, maxLength) + "...";
-                    } else {
-                        return prefix + decrypted;
-                    }
+    private void setupPartnerCellFactory() {
+        lvChatPartner.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(String name, boolean empty) {
+                super.updateItem(name, empty);
+                if (empty || name == null) { setGraphic(null); setText(null); }
+                else {
+                    Label lblName = new Label(name); lblName.setStyle("-fx-font-weight: bold;");
+                    Button btnInfo = new Button("Key"); btnInfo.setStyle("-fx-font-size: 10px; -fx-cursor: hand;");
+                    btnInfo.setOnAction(e -> {
+                        RSAChatParticipant p = chat.getParticipant(nameToUUID.get(name));
+                        log("🔑 " + name.toUpperCase() + ": e=" + p.getPublicKey().getE() + ", n=" + p.getPublicKey().getN());
+                    });
+                    HBox box = new HBox(10, lblName, new Pane(), btnInfo);
+                    HBox.setHgrow(box.getChildren().get(1), Priority.ALWAYS);
+                    box.setAlignment(Pos.CENTER_LEFT);
+                    setGraphic(box);
                 }
             }
-        }
-        return null; // Keine relevanten Nachrichten gefunden
+        });
     }
 
-    /**
-     * Aktualisiert die ListView der Nachrichten basierend auf dem aktuellen Viewer und Receiver.
-     */
+    private void setupMessageCellFactory() {
+        lvMessages.setCellFactory(list -> new ListCell<>() {
+            @Override
+            protected void updateItem(RSAChatMessage msg, boolean empty) {
+                super.updateItem(msg, empty);
+                setStyle("-fx-background-color: transparent; -fx-padding: 8;");
+                if (empty || msg == null || currentViewer == null) { setGraphic(null); return; }
+
+                UUID vId = nameToUUID.get(currentViewer);
+                String rawData = msg.getMessageForReceiver(vId);
+                String decrypted = chat.getParticipant(vId).decryptMessage(rawData, activeAlphabetKey);
+                boolean mine = msg.getSender().equals(vId);
+
+                VBox bubble = new VBox(3);
+                Label lblStatus = new Label(mine ? "An " + currentReceiver + ":" : "Von " + chat.getParticipant(msg.getSender()).getName() + ":");
+                lblStatus.setStyle("-fx-font-size: 10px; -fx-text-fill: #95a5a6; -fx-font-weight: bold;");
+
+                Label lblPlain = new Label(decrypted);
+                lblPlain.setStyle("-fx-font-size: 15px; -fx-text-fill: #2c3e50;");
+                lblPlain.setWrapText(true);
+
+                Label lblHint = new Label("🔒 Verschlüsselt (Klick für Ciphertext)");
+                lblHint.setStyle("-fx-font-size: 9px; -fx-text-fill: #bdc3c7; -fx-font-style: italic;");
+
+                bubble.getChildren().addAll(lblStatus, lblPlain, lblHint);
+                bubble.setPadding(new Insets(12));
+                bubble.setMaxWidth(400);
+
+                String color = mine ? "#dcf8c6" : "#ffffff";
+                bubble.setStyle("-fx-background-radius: 18; -fx-background-color: " + color + "; -fx-border-color: #dee2e6; -fx-border-radius: 18; -fx-cursor: hand;");
+                bubble.setEffect(new DropShadow(4, Color.color(0, 0, 0, 0.08)));
+
+                bubble.setOnMouseClicked(e -> showDetailDialog(rawData, decrypted, mine ? "Eigene Nachricht" : "Empfangene Nachricht"));
+
+                HBox wrapper = new HBox(bubble);
+                wrapper.setAlignment(mine ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+                setGraphic(wrapper);
+            }
+        });
+    }
+
+    private void showDetailDialog(String cipher, String plain, String title) {
+        Alert alert = new Alert(Alert.AlertType.NONE);
+        alert.setTitle("Kryptografie-Inspektor");
+        alert.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+
+        VBox content = new VBox(15);
+        content.setPadding(new Insets(20));
+        content.setPrefWidth(550);
+
+        Label lblHeader = new Label(title);
+        lblHeader.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+
+        VBox plainBox = new VBox(5, new Label("🔓 Klartext:"), new Label(plain));
+        plainBox.getChildren().get(1).setStyle("-fx-font-size: 16px; -fx-padding: 10; -fx-background-color: #e8f5e9; -fx-background-radius: 8; -fx-font-weight: bold;");
+
+        VBox cipherBox = new VBox(5, new Label("📦 Ciphertext (Transportweg):"));
+        TextArea areaCipher = new TextArea(cipher);
+        areaCipher.setWrapText(true); areaCipher.setEditable(false); areaCipher.setPrefHeight(200);
+        areaCipher.setStyle("-fx-font-family: 'Consolas'; -fx-control-inner-background: #fafafa;");
+        cipherBox.getChildren().add(areaCipher);
+
+        content.getChildren().addAll(lblHeader, new Separator(), plainBox, cipherBox);
+        alert.getDialogPane().setContent(content);
+        alert.showAndWait();
+    }
+
+    private void log(String msg) {
+        if (statusLog != null) statusLog.appendText("[" + new java.util.Date().toString().substring(11, 19) + "] " + msg + "\n");
+    }
+
+    private void updatePartnerList() {
+        if (currentViewer == null) return;
+        List<String> others = nameToUUID.keySet().stream().filter(n -> !n.equals(currentViewer)).collect(Collectors.toList());
+        lvChatPartner.setItems(FXCollections.observableArrayList(others));
+    }
+
     private void updateMessageView() {
-        if (chat != null && currentViewer != null && currentReceiver != null) {
-            // Hole alle Nachrichten, die im gesamten Chat gesendet wurden
-            List<RSAChatMessage> allMessages = chat.getAllMessages();
-
-            // Filtere die Nachrichten:
-            List<RSAChatMessage> relevantMessages = allMessages.stream()
-                    .filter(msg -> {
-                        String sender = msg.getSender();
-
-                        // Fall A: Viewer sendet an Receiver
-                        boolean isViewerToReceiver = sender.equals(currentViewer) && msg.containsReceiver(currentReceiver);
-
-                        // Fall B: Receiver sendet an Viewer
-                        boolean isReceiverToViewer = sender.equals(currentReceiver) && msg.containsReceiver(currentViewer);
-
-                        return isViewerToReceiver || isReceiverToViewer;
-                    })
-                    .collect(Collectors.toList());
-
-            lvMessages.setItems(FXCollections.observableArrayList(relevantMessages));
-            lvMessages.scrollTo(relevantMessages.size() - 1); // Scrolle zur neuesten Nachricht
-            lvMessages.refresh();
-        }
+        if (chat == null || currentViewer == null || currentReceiver == null) return;
+        UUID v = nameToUUID.get(currentViewer);
+        UUID r = nameToUUID.get(currentReceiver);
+        lvMessages.setItems(FXCollections.observableArrayList(chat.getAllMessages().stream()
+                .filter(m -> (m.getSender().equals(v) && m.containsReceiver(r)) || (m.getSender().equals(r) && m.containsReceiver(v)))
+                .collect(Collectors.toList())));
+        lvMessages.scrollTo(lvMessages.getItems().size() - 1);
     }
 
-
-    private TextField createTextField(String prompt) {
-        TextField t = new TextField();
-        t.setPromptText(prompt);
-        t.setPrefWidth(200);
-        t.setStyle("""
-                -fx-font-size: 14px;
-                -fx-background-radius: 10;
-                -fx-border-radius: 10;
-                -fx-padding: 6;
-                """);
+    private TextField createTextField(String text) {
+        TextField t = new TextField(text);
+        t.setStyle("-fx-background-radius: 6; -fx-padding: 10; -fx-border-color: #cfd8dc; -fx-border-radius: 6; -fx-background-color: white;");
         return t;
     }
 
-    private VBox createVBox(String label, Control c) {
-        Label l = new Label(label);
-        VBox v = new VBox(5, l, c);
-        v.setAlignment(Pos.CENTER);
-        return v;
+    private VBox createVBox(String l, Control c) {
+        Label lbl = new Label(l); lbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #546e7a; -fx-font-size: 11px;");
+        return new VBox(6, lbl, c);
     }
 
-    private Button createButton(String text, String color) {
-        Button b = new Button(text);
-        b.setStyle("-fx-background-color: " + color + "; -fx-text-fill: white; -fx-font-size: 14px; -fx-background-radius: 10;");
+    private Button createButton(String t, String c) {
+        Button b = new Button(t);
+        b.setStyle("-fx-background-color: " + c + "; -fx-text-fill: white; -fx-background-radius: 6; -fx-padding: 10 22; -fx-font-weight: bold; -fx-cursor: hand;");
+        // Optische Rückmeldung bei Deaktivierung
+        b.opacityProperty().bind(javafx.beans.binding.Bindings.when(b.disabledProperty()).then(0.5).otherwise(1.0));
         return b;
     }
 
-    private void updateCreateChatButton(TextField a, TextField b, TextField c, TextField d, Button btn) {
-        btn.setDisable(a.getText().isEmpty() || b.getText().isEmpty() || c.getText().isEmpty() || d.getText().isEmpty());
-    }
-
-    /**
-     * Aktiviert den Sende-Button nur, wenn ein Viewer, ein Receiver und eine Nachricht vorhanden sind.
-     */
-    private void updateSendButton(Button btn) {
-        boolean canSend = currentViewer != null &&
-                currentReceiver != null &&
-                txtMessage != null &&
-                !txtMessage.getText().trim().isEmpty();
-        btn.setDisable(!canSend);
+    private Button createMenuButton(String text, String color) {
+        Button b = new Button(text);
+        b.setPrefSize(400, 100);
+        b.setStyle("-fx-background-color: " + color + "; -fx-text-fill: white; -fx-font-size: 20px; -fx-background-radius: 15; -fx-font-weight: bold; -fx-cursor: hand;");
+        b.setEffect(new DropShadow(10, Color.color(0, 0, 0, 0.2)));
+        return b;
     }
 }
