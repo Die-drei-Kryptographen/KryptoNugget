@@ -1,6 +1,5 @@
 package main.chat;
 
-import main.krypto.Alphabet;
 import main.krypto.RSA;
 import main.krypto.RSAKeyGenerator;
 import main.krypto.RSAKeySet;
@@ -8,14 +7,16 @@ import main.krypto.RSAKeySet;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.UUID;
 
 public class RSAChat {
 
     private final String alphabet;
     private final BigInteger seed;
     private final int bits, rounds;
-    private HashMap<String, RSAChatParticipant> participants = new HashMap<>();
-    private ArrayList<RSAChatMessage> messages = new ArrayList<>();
+
+    private final HashMap<UUID, RSAChatParticipant> participantsByUUID = new HashMap<>();
+    private final ArrayList<RSAChatMessage> messages = new ArrayList<>();
 
     public RSAChat(String alphabet, BigInteger seed, int bits, int rounds) {
         this.alphabet = alphabet;
@@ -24,21 +25,21 @@ public class RSAChat {
         this.rounds = rounds;
     }
 
-    public void sendMessage(String sender, String message, String... receivers) {
-        if(!participants.containsKey(sender)) return;
-        for(String receiver : receivers) {
-            if(!participants.containsKey(receiver)) return;
+    public void sendMessage(UUID sender, String message, UUID... receivers) {
+        if(!participantsByUUID.containsKey(sender)) return;
+        for(UUID receiver : receivers) {
+            if(!participantsByUUID.containsKey(receiver)) return;
         }
-        String messageForSender = RSA.encrypt(message, alphabet, participants.get(sender).getPublicKey());
+        String messageForSender = RSA.encrypt(message, alphabet, participantsByUUID.get(sender).getPublicKey());
         RSAChatMessage chatMessage = new RSAChatMessage(sender, messageForSender);
-        for(String receiver : receivers) {
-            String messageForReceiver = RSA.encrypt(message, alphabet, participants.get(receiver).getPublicKey());
+        for(UUID receiver : receivers) {
+            String messageForReceiver = RSA.encrypt(message, alphabet, participantsByUUID.get(receiver).getPublicKey());
             chatMessage.addMessageReceiver(receiver, messageForReceiver);
         }
         messages.add(chatMessage);
     }
 
-    public ArrayList<RSAChatMessage> getAllMessagesForReceiver(String receiver) {
+    public ArrayList<RSAChatMessage> getAllMessagesForReceiver(UUID receiver) {
         ArrayList<RSAChatMessage> messagesForReceiver = new ArrayList<>();
         for(int i = 0; i < messages.size(); i++) {
             if(messages.get(i).containsReceiver(receiver)) messagesForReceiver.add(messages.get(i));
@@ -50,23 +51,15 @@ public class RSAChat {
         return new ArrayList<>(messages);
     }
 
-    public String encryptMessage(String receiver, String message) {
-        return RSA.encrypt(message, alphabet, participants.get(receiver).getPublicKey());
-    }
-
-    public String decryptMessage(String receiver, String message) {
-        return participants.get(receiver).decryptMessage(message, alphabet);
-    }
-
     public RSAChatParticipant addParticipant(String name) {
         RSAKeySet keySet = RSAKeyGenerator.generate(seed, bits, rounds);
         RSAChatParticipant participant = new RSAChatParticipant(name, keySet);
-        participants.put(name, participant);
+        participantsByUUID.put(participant.getUUID(), participant);
         return participant;
     }
 
-    public RSAChatParticipant getParticipant(String name) {
-        return participants.get(name);
+    public RSAChatParticipant getParticipant(UUID uuid) {
+        return participantsByUUID.get(uuid);
     }
 
     public String getAlphabet() {

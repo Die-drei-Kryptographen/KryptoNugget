@@ -1,6 +1,7 @@
 package main.math;
 
 import main.Constants;
+import main.RandomnessManager;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -81,13 +82,41 @@ public class BigDecimalVector {
     }
 
     public BigDecimalVector normalize() {
-        return scale(BigDecimal.ONE.divide(norm()));
+        MathContext mc = new MathContext(Constants.NORM_PRECISION);
+        return scale(BigDecimal.ONE.divide(norm(), mc));
     }
 
+    public BigDecimalVector round() {
+        round(Constants.ROUND_PRECISION);
+        return this;
+    }
+
+    // TODO: Dokumentieren
     public void round(int n) {
+        MathContext mc = new MathContext(n);
         for(int i = 0; i < content.length; i++) {
-            content[i] = new BigDecimal(content[i].multiply(BigDecimal.TEN.pow(n)).toBigInteger()).divide(BigDecimal.TEN.pow(n));
+            BigDecimal tmp = content[i].multiply(BigDecimal.TEN.pow(n));
+            tmp = new BigDecimal(tmp.toBigInteger());
+            content[i] = tmp.divide(BigDecimal.TEN.pow(n), mc);
         }
+    }
+
+    public BigDecimalVector roundToIntegers() {
+        for(int i = 0; i < content.length; i++) {
+            if(content[i].abs().compareTo(BigDecimal.ONE) < 0) {
+                boolean negativ = content[i].compareTo(BigDecimal.ZERO) < 0;
+                content[i] = content[i].abs();
+                content[i] = (content[i].compareTo(new BigDecimal(0.5)) < 0) ? BigDecimal.ZERO : BigDecimal.ONE;
+                content[i] = negativ ? content[i].negate() : content[i];
+                continue;
+            }
+            int n = content[i].toBigInteger().abs().toString().length();
+            MathContext mc = new MathContext(n);
+            BigDecimal tmp = content[i].multiply(BigDecimal.TEN.pow(n));
+            tmp = new BigDecimal(tmp.toBigInteger());
+            content[i] = tmp.divide(BigDecimal.TEN.pow(n), mc);
+        }
+        return this;
     }
 
     public void set(int index, BigDecimal value) {
@@ -128,20 +157,6 @@ public class BigDecimalVector {
      */
     public BigDecimalVector subtract(BigDecimalVector other) {
         return this.add(other.getCounter());
-    }
-
-    /**
-     * Creates a new vector equal to this scaled by the scalar
-     * @param scalar a BigInteger
-     * @return a new vector with each component equal to scalar * content[i]
-     */
-    @SuppressWarnings("unused")
-    public BigDecimalVector scale(BigInteger scalar) {
-        BigDecimalVector scaled = new BigDecimalVector(size());
-        for(int i = 0; i < size(); i++) {
-            scaled.set(i, new BigDecimal(scalar).multiply(content[i]));
-        }
-        return scaled;
     }
 
     /**
@@ -187,6 +202,36 @@ public class BigDecimalVector {
                     .subtract(get((i + 2) % 3).multiply(other.get((i + 1) % 3))));
         }
         return result;
+    }
+
+    /**
+     * Creates a new BigDecimalVector filled with random values
+     * @param dimensions the dimensions of the vector
+     * @param min the lower bound (inclusive)
+     * @param max the upper bound (exclusive)
+     * @return
+     */
+    public static BigDecimalVector createRandom(int dimensions, BigDecimal min, BigDecimal max) {
+        BigDecimal[] result = new BigDecimal[dimensions];
+        for(int i = 0; i < dimensions; i++) {
+            result[i] = RandomnessManager.getRandomNumber(min, max);
+        }
+        return new BigDecimalVector(result);
+    }
+
+    /**
+     * Creates a new BigDecimalVector filled with random values
+     * @param dimensions the dimensions of the vector
+     * @param min the lower bound (inclusive)
+     * @param max the upper bound (exclusive)
+     * @return
+     */
+    public static BigDecimalVector createRandom(int dimensions, BigInteger min, BigInteger max) {
+        BigDecimal[] result = new BigDecimal[dimensions];
+        for(int i = 0; i < dimensions; i++) {
+            result[i] = new BigDecimal(RandomnessManager.getRandomNumber(min, max));
+        }
+        return new BigDecimalVector(result);
     }
 
     @Override

@@ -46,6 +46,13 @@ public class Alphabet {
 
     @Override
     public String toString() {
-        return intToChar.toString();
+        String result = "[";
+        for(int i = 0; i < intToChar.length; i++) {
+            result += intToChar[i];
+            if(i != intToChar.length - 1) {
+                result += ", ";
+            }
+        }
+        return result + "]";
     }
 }
