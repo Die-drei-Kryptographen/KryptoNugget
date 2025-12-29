@@ -4,7 +4,6 @@ import main.RandomnessManager;
 import main.krypto.GGH;
 import main.krypto.GGHKeyGenerator;
 import main.krypto.GGHKeySet;
-import main.math.BigDecimalMatrix;
 import main.math.BigDecimalVector;
 import main.math.BigIntegerVector;
 import org.junit.jupiter.api.Assertions;
@@ -23,7 +22,7 @@ public class GGHTest {
 
         BigIntegerVector v = new BigIntegerVector(new BigInteger[]{new BigInteger("1"), new BigInteger("2"), new BigInteger("3")});
         GGHKeySet keySet = GGHKeyGenerator.generate(v.size(), defaultB, defaultT, defaultX, defaultK);
-        BigIntegerVector e = GGH.encrypt(v, keySet, v.size(), defaultB);
+        BigIntegerVector e = GGH.encrypt(v, keySet);
         BigIntegerVector d = GGH.decrypt(e, keySet);
 
         Assertions.assertNotEquals(v, e);
@@ -46,7 +45,7 @@ public class GGHTest {
 
             BigIntegerVector v = BigDecimalVector.createRandom(n, BigDecimal.ONE, BigDecimal.TEN).toBigIntegerVector();
             GGHKeySet keySet = GGHKeyGenerator.generate(n, b, t, x, k);
-            BigIntegerVector e = GGH.encrypt(v, keySet, n, b);
+            BigIntegerVector e = GGH.encrypt(v, keySet);
             BigIntegerVector d = GGH.decrypt(e, keySet);
 
             Assertions.assertNotEquals(v, e);
