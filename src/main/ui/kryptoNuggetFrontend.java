@@ -40,7 +40,7 @@ public class kryptoNuggetFrontend extends Application {
         // --- ToggleGroup für Navigation ---
         ToggleGroup navGroup = new ToggleGroup();
 
-        ToggleButton rsaSidebarBtn = new ToggleButton("RSA-Verschlüsselung");
+        ToggleButton rsaSidebarBtn = new ToggleButton("RSA-Zahlenmodus");
         ToggleButton rsaChatSidebarBtn = new ToggleButton("RSA-Chat");
         ToggleButton gghSidebarBtn = new ToggleButton("GGH-Verschlüsselung");
         ToggleButton caesarSidebarBtn = new ToggleButton("Caesar-Verschlüsselung");
@@ -84,7 +84,7 @@ public class kryptoNuggetFrontend extends Application {
         root.setCenter(mainContent);
 
         // --- Button Aktionen ---
-        rsaSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaPage()));
+        rsaSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaNumberPage()));
         rsaChatSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaChatPage()));
         gghSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new gghPage()));
         caesarSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new caesarPage()));

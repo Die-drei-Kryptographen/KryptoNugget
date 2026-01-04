@@ -32,6 +32,7 @@ public class randomPrimeGeneratorPage extends VBox {
         lblRounds.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextField txtRounds = new TextField();
+        txtRounds.setId("txtRounds");
         txtRounds.setPromptText("z. B. 20");
         txtRounds.setPrefSize(200, 40);
         txtRounds.setStyle("""
@@ -50,6 +51,7 @@ public class randomPrimeGeneratorPage extends VBox {
         lblLower.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextField txtLower = new TextField();
+        txtLower.setId("txtLower");
         txtLower.setPromptText("z. B. 1000");
         txtLower.setPrefSize(200, 40);
         txtLower.setStyle("""
@@ -68,6 +70,7 @@ public class randomPrimeGeneratorPage extends VBox {
         lblUpper.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextField txtUpper = new TextField();
+        txtUpper.setId("txtUpper");
         txtUpper.setPromptText("z. B. 10000");
         txtUpper.setPrefSize(200, 40);
         txtUpper.setStyle("""
@@ -87,6 +90,7 @@ public class randomPrimeGeneratorPage extends VBox {
 
         // --- Button ---
         Button btnGenerate = new Button("Pseudo-Primzahl generieren");
+        btnGenerate.setId("btnGenerate");
         btnGenerate.setStyle("""
             -fx-font-size: 16px;
             -fx-background-color: #3498db;
@@ -100,6 +104,7 @@ public class randomPrimeGeneratorPage extends VBox {
         lblResult.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextArea txtResult = new TextArea();
+        txtResult.setId("txtResult");
         txtResult.setEditable(false);
         txtResult.setWrapText(true);
         txtResult.setPrefWidth(600);

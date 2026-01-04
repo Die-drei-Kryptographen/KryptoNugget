@@ -26,6 +26,15 @@ public class gghPage extends VBox {
     private final TextField txtK = new TextField("1, 2");
 
     public gghPage() {
+
+        txtN.setId("txtN");
+        txtB.setId("txtB");
+        txtX.setId("txtX");
+        txtK.setId("txtK");
+        inputArea.setId("inputArea");
+        outputHistory.setId("outputHistory");
+        actionBtn.setId("actionBtn");
+
         // Nutzt die gesamte Breite der VBox
         this.setSpacing(20);
         this.setAlignment(Pos.TOP_CENTER);
@@ -58,6 +67,7 @@ public class gghPage extends VBox {
         configGrid.add(txtX, 3, 1);
 
         Button btnGen = new Button("Schlüsselpaar generieren");
+        btnGen.setId("btnGen");
         btnGen.setPrefWidth(400); // Breiterer Button
         btnGen.setStyle("-fx-background-color: #34495e; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 15; -fx-padding: 12 20; -fx-cursor: hand; -fx-font-size: 15px;");
 
@@ -93,6 +103,7 @@ public class gghPage extends VBox {
 
         // Historie Header
         Button btnClear = new Button("Historie leeren 🗑");
+        btnClear.setId("btnClear");
         btnClear.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 8 15; -fx-cursor: hand;");
         btnClear.setOnAction(e -> outputHistory.clear());
 
@@ -101,7 +112,6 @@ public class gghPage extends VBox {
         historyHeader.setAlignment(Pos.CENTER_LEFT);
 
         // --- EVENT HANDLING ---
-        // (Logik bleibt identisch zu vorher)
         btnGen.setOnAction(e -> {
             try {
                 int n = Integer.parseInt(txtN.getText());
@@ -111,10 +121,20 @@ public class gghPage extends VBox {
                 String[] kParts = txtK.getText().split(",");
                 int[] k = new int[kParts.length];
                 for(int i=0; i<kParts.length; i++) k[i] = Integer.parseInt(kParts[i].trim());
+
                 keySet = GGHKeyGenerator.generate(n, b, t, x, k);
                 actionBtn.setDisable(false);
-                addToHistory("🔑 KEYGEN", "Öffentlicher Schlüssel (Bad Base W):\n" + keySet.getPublicKey());
-            } catch (Exception ex) { addToHistory("❌ FEHLER", "KeyGen fehlgeschlagen: " + ex.getMessage()); }
+
+                // Hier wurde die Ausgabe erweitert:
+                String keyLog = "🔑 SCHLÜSSELPAAR GENERIERT\n\n" +
+                        "🔓 Öffentlicher Schlüssel (Bad Base W):\n" + keySet.getPublicKey() + "\n\n" +
+                        "🔒 Privater Schlüssel (Good Base V):\n" + keySet.getPrivateKey();
+
+                addToHistory("🔑 KEYGEN", keyLog);
+
+            } catch (Exception ex) {
+                addToHistory("❌ FEHLER", "KeyGen fehlgeschlagen: " + ex.getMessage());
+            }
         });
 
         modeGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
