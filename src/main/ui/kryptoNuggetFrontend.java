@@ -41,14 +41,23 @@ public class kryptoNuggetFrontend extends Application {
         ToggleGroup navGroup = new ToggleGroup();
 
         ToggleButton rsaSidebarBtn = new ToggleButton("RSA-Zahlenmodus");
+        rsaSidebarBtn.setId("navRSA");
         ToggleButton rsaChatSidebarBtn = new ToggleButton("RSA-Chat");
+        rsaChatSidebarBtn.setId("navChat");
         ToggleButton gghSidebarBtn = new ToggleButton("GGH-Verschlüsselung");
+        gghSidebarBtn.setId("navGGH");
         ToggleButton caesarSidebarBtn = new ToggleButton("Caesar-Verschlüsselung");
+        caesarSidebarBtn.setId("navCaesar");
         ToggleButton freqAnalysisSidebarBtn = new ToggleButton("Häufigkeitsanalyse");
+        freqAnalysisSidebarBtn.setId("navFreqAnalysis");
         ToggleButton millerRabinSidebarBtn = new ToggleButton("Miller-Rabin Test");
+        millerRabinSidebarBtn.setId("navMillerRabin");
         ToggleButton fastExponentationSidebarBtn = new ToggleButton("Schnelle Potenzierung");
+        fastExponentationSidebarBtn.setId("navFastExponentation");
         ToggleButton randomPrimeGeneratorSidebarBtn = new ToggleButton("Primzahlen generieren");
+        randomPrimeGeneratorSidebarBtn.setId("navPrime");
         ToggleButton teamSidebarBtn = new ToggleButton("Team");
+        teamSidebarBtn.setId("navTeam");
 
         ToggleButton[] navButtons = {rsaSidebarBtn, rsaChatSidebarBtn, gghSidebarBtn, caesarSidebarBtn, freqAnalysisSidebarBtn, millerRabinSidebarBtn, fastExponentationSidebarBtn, randomPrimeGeneratorSidebarBtn, teamSidebarBtn};
         for (ToggleButton btn : navButtons) {
