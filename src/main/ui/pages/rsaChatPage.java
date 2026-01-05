@@ -7,6 +7,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import main.RandomnessManager;
 import main.chat.RSAChat;
 import main.chat.RSAChatMessage;
 import main.chat.RSAChatParticipant;
@@ -229,6 +230,7 @@ public class rsaChatPage extends VBox {
         // Logik & Event Handler (Reset, Add, Send)
         //--------------------------------------------------
         btnReset.setOnAction(e -> {
+            RandomnessManager.resetCentralCounter();
             chat = null;
             nameToParticipant.clear();
             uuidToName.clear();
