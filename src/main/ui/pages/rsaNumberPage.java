@@ -172,7 +172,7 @@ public class rsaNumberPage extends VBox {
 
             new Thread(() -> {
                 try {
-                    BigInteger seed = seedText.isEmpty() ? BigInteger.valueOf(System.currentTimeMillis()) : new BigInteger(seedText);
+                    BigInteger seed = seedText.isEmpty() ? BigInteger.valueOf(69) : new BigInteger(seedText);
                     int bits = Integer.parseInt(bitsText);
                     int rounds = Integer.parseInt(roundsText);
 

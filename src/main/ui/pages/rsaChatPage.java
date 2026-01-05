@@ -244,7 +244,7 @@ public class rsaChatPage extends VBox {
         });
 
         btnCreateChat.setOnAction(e -> {
-            BigInteger seedVal = txtSeed.getText().isEmpty() ? BigInteger.ZERO : new BigInteger(txtSeed.getText());
+            BigInteger seedVal = txtSeed.getText().isEmpty() ? BigInteger.valueOf(69) : new BigInteger(txtSeed.getText());
             chat = new RSAChat("utf16", seedVal, Integer.parseInt(txtBits.getText()), Integer.parseInt(txtRounds.getText()));
             log("RSA Chat erstellt.");
             btnAddParticipant.setDisable(false);
