@@ -40,15 +40,26 @@ public class kryptoNuggetFrontend extends Application {
         // --- ToggleGroup für Navigation ---
         ToggleGroup navGroup = new ToggleGroup();
 
-        ToggleButton rsaSidebarBtn = new ToggleButton("RSA-Verschlüsselung");
+        ToggleButton rsaSidebarBtn = new ToggleButton("RSA-Zahlenmodus");
+        rsaSidebarBtn.setId("navRSA");
+        ToggleButton rsaChatSidebarBtn = new ToggleButton("RSA-Chat");
+        rsaChatSidebarBtn.setId("navChat");
+        ToggleButton gghSidebarBtn = new ToggleButton("GGH-Verschlüsselung");
+        gghSidebarBtn.setId("navGGH");
         ToggleButton caesarSidebarBtn = new ToggleButton("Caesar-Verschlüsselung");
+        caesarSidebarBtn.setId("navCaesar");
         ToggleButton freqAnalysisSidebarBtn = new ToggleButton("Häufigkeitsanalyse");
+        freqAnalysisSidebarBtn.setId("navFreqAnalysis");
         ToggleButton millerRabinSidebarBtn = new ToggleButton("Miller-Rabin Test");
+        millerRabinSidebarBtn.setId("navMillerRabin");
         ToggleButton fastExponentationSidebarBtn = new ToggleButton("Schnelle Potenzierung");
+        fastExponentationSidebarBtn.setId("navFastExponentation");
         ToggleButton randomPrimeGeneratorSidebarBtn = new ToggleButton("Primzahlen generieren");
+        randomPrimeGeneratorSidebarBtn.setId("navPrime");
         ToggleButton teamSidebarBtn = new ToggleButton("Team");
+        teamSidebarBtn.setId("navTeam");
 
-        ToggleButton[] navButtons = {rsaSidebarBtn, caesarSidebarBtn, freqAnalysisSidebarBtn, millerRabinSidebarBtn, fastExponentationSidebarBtn, randomPrimeGeneratorSidebarBtn, teamSidebarBtn};
+        ToggleButton[] navButtons = {rsaSidebarBtn, rsaChatSidebarBtn, gghSidebarBtn, caesarSidebarBtn, freqAnalysisSidebarBtn, millerRabinSidebarBtn, fastExponentationSidebarBtn, randomPrimeGeneratorSidebarBtn, teamSidebarBtn};
         for (ToggleButton btn : navButtons) {
             btn.setMaxWidth(Double.MAX_VALUE);
             btn.setToggleGroup(navGroup);
@@ -82,7 +93,9 @@ public class kryptoNuggetFrontend extends Application {
         root.setCenter(mainContent);
 
         // --- Button Aktionen ---
-        rsaSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaPage()));
+        rsaSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaNumberPage()));
+        rsaChatSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaChatPage()));
+        gghSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new gghPage()));
         caesarSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new caesarPage()));
         freqAnalysisSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new freqAnalysisPage()));
         millerRabinSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new millerRabinPage()));

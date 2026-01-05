@@ -13,6 +13,7 @@ import java.math.BigInteger;
 public class millerRabinPage extends VBox {
 
     public millerRabinPage() {
+
         setSpacing(30);
         setAlignment(Pos.CENTER);
         setStyle("-fx-background-color: #ecf0f1; -fx-padding: 50;");
@@ -22,6 +23,7 @@ public class millerRabinPage extends VBox {
         lblNumber.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextField txtNumber = new TextField();
+        txtNumber.setId("txtNumber");
         txtNumber.setPromptText("Zahl eingeben");
         txtNumber.setPrefSize(200, 40);
         txtNumber.setStyle("""
@@ -40,6 +42,8 @@ public class millerRabinPage extends VBox {
         lblRounds.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextField txtRounds = new TextField();
+
+        txtRounds.setId("txtRounds");
         txtRounds.setPromptText("Anzahl Runden");
         txtRounds.setPrefSize(200, 40);
         txtRounds.setStyle("""
@@ -59,6 +63,7 @@ public class millerRabinPage extends VBox {
 
         // --- Button ---
         Button btnTest = new Button("Test starten");
+        btnTest.setId("btnTest");
         btnTest.setStyle("""
             -fx-font-size: 16px;
             -fx-background-color: #3498db;
@@ -69,6 +74,7 @@ public class millerRabinPage extends VBox {
 
         // --- Ergebnislabel ---
         Label lblResult = new Label();
+        lblResult.setId("lblResult");
         lblResult.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
             // Aktion bei Button-Klick

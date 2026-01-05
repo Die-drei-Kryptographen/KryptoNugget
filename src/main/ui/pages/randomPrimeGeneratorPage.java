@@ -1,24 +1,12 @@
 package main.ui.pages;
 
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.chart.BarChart;
-import javafx.scene.chart.CategoryAxis;
-import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import main.krypto.PseudoRandomPseudoPrimeNumberGenerator;
-import main.krypto.freqAnalysis;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 public class randomPrimeGeneratorPage extends VBox {
 
@@ -32,6 +20,7 @@ public class randomPrimeGeneratorPage extends VBox {
         lblRounds.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextField txtRounds = new TextField();
+        txtRounds.setId("txtRounds");
         txtRounds.setPromptText("z. B. 20");
         txtRounds.setPrefSize(200, 40);
         txtRounds.setStyle("""
@@ -50,6 +39,7 @@ public class randomPrimeGeneratorPage extends VBox {
         lblLower.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextField txtLower = new TextField();
+        txtLower.setId("txtLower");
         txtLower.setPromptText("z. B. 1000");
         txtLower.setPrefSize(200, 40);
         txtLower.setStyle("""
@@ -68,6 +58,7 @@ public class randomPrimeGeneratorPage extends VBox {
         lblUpper.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextField txtUpper = new TextField();
+        txtUpper.setId("txtUpper");
         txtUpper.setPromptText("z. B. 10000");
         txtUpper.setPrefSize(200, 40);
         txtUpper.setStyle("""
@@ -87,6 +78,7 @@ public class randomPrimeGeneratorPage extends VBox {
 
         // --- Button ---
         Button btnGenerate = new Button("Pseudo-Primzahl generieren");
+        btnGenerate.setId("btnGenerate");
         btnGenerate.setStyle("""
             -fx-font-size: 16px;
             -fx-background-color: #3498db;
@@ -100,6 +92,7 @@ public class randomPrimeGeneratorPage extends VBox {
         lblResult.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextArea txtResult = new TextArea();
+        txtResult.setId("txtResult");
         txtResult.setEditable(false);
         txtResult.setWrapText(true);
         txtResult.setPrefWidth(600);

@@ -1,12 +1,11 @@
 package main.ui.pages;
 
 import javafx.scene.control.*;
-import main.krypto.caesar;
+import main.krypto.Caesar;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class caesarPage extends VBox {
@@ -36,6 +35,7 @@ public class caesarPage extends VBox {
 
         // --- Eingabefelder ---
         inputArea.setPromptText("Hier den Text eingeben...");
+        inputArea.setId("inputArea");
         inputArea.setPrefHeight(150);
         inputArea.setWrapText(true);
         inputArea.setStyle("""
@@ -47,6 +47,7 @@ public class caesarPage extends VBox {
         """);
 
         outputArea.setPromptText("Hier erscheint das Ergebnis...");
+        outputArea.setId("outputArea");
         outputArea.setPrefHeight(150);
         outputArea.setWrapText(true);
         outputArea.setEditable(false);
@@ -63,6 +64,7 @@ public class caesarPage extends VBox {
         keyLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         keyField.setPrefWidth(100);
+        keyField.setId("keyField");
         keyField.setStyle("""
             -fx-font-size: 16px;
             -fx-background-radius: 15;
@@ -82,6 +84,7 @@ public class caesarPage extends VBox {
             -fx-background-radius: 15;
             -fx-padding: 10 20 10 20;
         """);
+        actionBtn.setId("actionBtn");
 
         HBox actionBox = new HBox(actionBtn);
         actionBox.setAlignment(Pos.CENTER_RIGHT);
@@ -108,9 +111,9 @@ public class caesarPage extends VBox {
             try {
                 int key = Integer.parseInt(keyField.getText());
                 if (encryptMode.isSelected()) {
-                    outputArea.setText(caesar.encrypt(inputArea.getText(), key));
+                    outputArea.setText(Caesar.encrypt(inputArea.getText(), key));
                 } else {
-                    outputArea.setText(caesar.decrypt(inputArea.getText(), key));
+                    outputArea.setText(Caesar.decrypt(inputArea.getText(), key));
                 }
             } catch (NumberFormatException ex) {
                 String msg = "FEHLER: Bitte einen gültigen Schlüssel (0-25) eingeben.";

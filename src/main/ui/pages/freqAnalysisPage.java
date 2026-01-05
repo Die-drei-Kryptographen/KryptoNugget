@@ -6,16 +6,13 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.scene.text.TextAlignment;
-import main.krypto.freqAnalysis;
+import main.krypto.FreqAnalysis;
 
 import javafx.geometry.Insets;
 import javafx.scene.layout.VBox;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
-
 import javafx.scene.chart.XYChart;
 
 import java.util.*;
@@ -27,6 +24,7 @@ public class freqAnalysisPage extends VBox {
     private final TextField freqCountField = new TextField();
     private final Button analyzeButton = new Button("Analyse starten");
     private final Label freqCountLabel = new Label("Größe der Buchstabengruppe");
+
 
     // BarChart
     private final CategoryAxis xAxis = new CategoryAxis();
@@ -42,6 +40,11 @@ public class freqAnalysisPage extends VBox {
         this.setPadding(new Insets(50));
         this.setSpacing(30);
         this.setStyle("-fx-background-color: #ecf0f1;");
+
+        inputTextArea.setId("inputTextArea");
+        freqCountField.setId("freqCountField");
+        analyzeButton.setId("analyzeButton");
+        freqTable.setId("freqTable");
 
         // --- Texteingabe ---
         Label inputLabel = new Label("Texteingabe");
@@ -119,7 +122,7 @@ public class freqAnalysisPage extends VBox {
                 freqCountField.setText("1");
             }
 
-            Map<String, Integer> freqMap = freqAnalysis.analyze(inputTextArea.getText(), groupSize);
+            Map<String, Integer> freqMap = FreqAnalysis.analyze(inputTextArea.getText(), groupSize);
 
             // --- BarChart füllen ---
             XYChart.Series<String, Number> series = new XYChart.Series<>();

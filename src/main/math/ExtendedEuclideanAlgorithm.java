@@ -93,19 +93,4 @@ public class ExtendedEuclideanAlgorithm {
         // Das Inverse ist x mod m (positiv normiert)
         return result.x.mod(m);
     }
-
-    /**
-     * Beispielhafte Anwendung in der Konsole.
-     * Kann zum Testen der Methode verwendet werden.
-     */
-    public static void main(String[] args) {
-        BigInteger a = new BigInteger("17");
-        BigInteger m = new BigInteger("43");
-
-        Result result = compute(a, m);
-
-        System.out.println("ggT: " + result.gcd);
-        System.out.println("x: " + result.x + ", y: " + result.y);
-        System.out.println("Inverse von " + a + " mod " + m + ": " + modInverse(a, m));
-    }
 }

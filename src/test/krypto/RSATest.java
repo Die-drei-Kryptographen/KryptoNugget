@@ -4,11 +4,11 @@ import main.krypto.Alphabet;
 import main.krypto.RSA;
 import main.krypto.RSAKeyGenerator;
 import main.krypto.RSAKeySet;
-import org.junit.Assert;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 public class RSATest {
 
@@ -20,7 +20,7 @@ public class RSATest {
 
         String a = RSA.encrypt("x011", "binary", keySet.getPublicKey());
         String b = RSA.encrypt("011", "binary", keySet.getPublicKey());
-        Assert.assertEquals(a, b);
+        assertEquals(a, b);
     }
 
     @Test
@@ -28,19 +28,23 @@ public class RSATest {
         char[] chars = {'x', '0', '1'};
         RSA.addAlphabet("binary", chars);
         RSAKeySet keySet = RSAKeyGenerator.generate(8, 40);
+
         String text = "xxx1";
         String encrypted = RSA.encrypt(text, "binary", keySet.getPublicKey());
         String decrypted = RSA.decrypt(encrypted, "binary", keySet.getPrivateKey());
-        Assert.assertEquals(text, decrypted);
+
+        assertEquals(text, decrypted);
     }
 
     @Test
     public void ensureDecryptionOfNumbersResultsInOriginalNumber() {
         RSAKeySet keySet = RSAKeyGenerator.generate(8, 40);
+
         BigInteger num = new BigInteger("123");
         BigInteger encrypted = RSA.encryptNumber(num, keySet.getPublicKey());
         BigInteger decrypted = RSA.decryptNumber(encrypted, keySet.getPrivateKey());
-        Assert.assertEquals(num, decrypted);
+
+        assertEquals(num, decrypted);
     }
 
     @Test
@@ -50,20 +54,21 @@ public class RSATest {
 
         RSA.addAlphabet("ternary", ternary);
         RSA.addAlphabet("octal", octal);
+
         Alphabet t = RSA.getAlphabet("ternary");
         Alphabet o = RSA.getAlphabet("octal");
 
-        Assertions.assertEquals(3, t.size());
-        Assertions.assertEquals('0', t.getFirstChar());
-        Assertions.assertTrue(t.isValid());
-        Assertions.assertTrue(t.containsChar('0'));
-        Assertions.assertTrue(t.containsChar('1'));
-        Assertions.assertTrue(t.containsChar('2'));
-        Assertions.assertFalse(t.containsChar('3'));
-        Assertions.assertEquals("[0, 1, 2]", t.toString());
+        assertEquals(3, t.size());
+        assertEquals('0', t.getFirstChar());
+        assertTrue(t.isValid());
+        assertTrue(t.containsChar('0'));
+        assertTrue(t.containsChar('1'));
+        assertTrue(t.containsChar('2'));
+        assertFalse(t.containsChar('3'));
+        assertEquals("[0, 1, 2]", t.toString());
 
-        Assertions.assertEquals(8, o.size());
-        Assertions.assertTrue(o.isValid());
-        Assertions.assertEquals("[0, 1, 2, 3, 4, 5, 6, 7]", o.toString());
+        assertEquals(8, o.size());
+        assertTrue(o.isValid());
+        assertEquals("[0, 1, 2, 3, 4, 5, 6, 7]", o.toString());
     }
 }
