@@ -2,6 +2,7 @@ package main.chat;
 
 import main.krypto.RSA;
 import main.krypto.RSAKeySet;
+import main.krypto.RSAPrivateKey;
 import main.krypto.RSAPublicKey;
 
 import java.util.UUID;
@@ -31,6 +32,10 @@ public class RSAChatParticipant {
 
     public RSAPublicKey getPublicKey() {
         return keySet.getPublicKey();
+    }
+
+    public RSAPrivateKey getPrivateKey() {
+        return keySet.getPrivateKey();
     }
 
     @Override
