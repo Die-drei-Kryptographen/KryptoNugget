@@ -1,6 +1,6 @@
 package main.krypto;
 
-public class caesar {
+public class Caesar {
     public static String encrypt(String text, int amount) {
         text = text.toUpperCase();
         String result = "";

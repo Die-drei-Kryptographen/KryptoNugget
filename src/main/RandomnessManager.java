@@ -7,7 +7,7 @@ import java.math.BigInteger;
 
 public class RandomnessManager {
 
-    private static BigInteger seed = new BigInteger("42"); // 69 für first in 2s, 187 für first in 8 aber danach erstmal schnell
+    private static BigInteger seed = new BigInteger("69"); // 69 für first in 2s, 187 für first in 8 aber danach erstmal schnell
     private static BigInteger centralCounter = BigInteger.ONE;
 
     /**

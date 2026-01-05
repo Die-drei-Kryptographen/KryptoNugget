@@ -1,12 +1,11 @@
 package main.ui.pages;
 
 import javafx.scene.control.*;
-import main.krypto.caesar;
+import main.krypto.Caesar;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class caesarPage extends VBox {
@@ -112,9 +111,9 @@ public class caesarPage extends VBox {
             try {
                 int key = Integer.parseInt(keyField.getText());
                 if (encryptMode.isSelected()) {
-                    outputArea.setText(caesar.encrypt(inputArea.getText(), key));
+                    outputArea.setText(Caesar.encrypt(inputArea.getText(), key));
                 } else {
-                    outputArea.setText(caesar.decrypt(inputArea.getText(), key));
+                    outputArea.setText(Caesar.decrypt(inputArea.getText(), key));
                 }
             } catch (NumberFormatException ex) {
                 String msg = "FEHLER: Bitte einen gültigen Schlüssel (0-25) eingeben.";
