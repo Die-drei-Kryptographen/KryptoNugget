@@ -3,7 +3,7 @@ package main.krypto;
 import java.util.Map;
 import java.util.TreeMap;
 
-public class freqAnalysis {
+public class FreqAnalysis {
 
     public static Map<String, Integer> analyze(String text, int n) {
 

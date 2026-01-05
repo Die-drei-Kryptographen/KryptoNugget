@@ -125,4 +125,16 @@ public class ExtendedEuclideanAlgorithmTest {
         // Zusätzlich: Korrektheitseigenschaft prüfen
         assertEquals(BigInteger.ONE, a.multiply(inv).mod(m), "(a * inv) mod m muss 1 sein");
     }
+
+    @Test
+    void testModInverseWhenGcdIsNotOne() {
+        // Beispiel: ggT(6, 9) = 3 ≠ 1 → kein Inverses
+        BigInteger a = BigInteger.valueOf(6);
+        BigInteger m = BigInteger.valueOf(9);
+
+        BigInteger inv = ExtendedEuclideanAlgorithm.modInverse(a, m);
+
+        assertNull(inv, "Inverse darf nicht existieren, da ggT(6,9) ≠ 1");
+    }
+
 }

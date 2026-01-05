@@ -259,4 +259,65 @@ public class BigDecimalVectorTest {
             Assertions.assertThrows(ArithmeticException.class, () -> v1.get(finalI).toBigIntegerExact());
         }
     }
+
+    @Test
+    public void ensureGetContentReturnsClone() {
+        BigDecimalVector v0 = new BigDecimalVector(new BigDecimal[]{BigDecimal.ONE, BigDecimal.TWO});
+
+        BigDecimal[] copy = v0.getContent();
+        // Mutate the returned array
+        copy[0] = BigDecimal.ZERO;
+
+        // Original vector must not change (clone semantics)
+        Assertions.assertEquals(BigDecimal.ONE, v0.get(0));
+    }
+
+    @Test
+    public void ensureSetAndGetWork() {
+        BigDecimalVector v0 = new BigDecimalVector(2);
+        Assertions.assertEquals(BigDecimal.ZERO, v0.get(0));
+        Assertions.assertEquals(BigDecimal.ZERO, v0.get(1));
+
+        v0.set(0, new BigDecimal("1.5"));
+        v0.set(1, new BigDecimal("-2.25"));
+
+        Assertions.assertEquals(new BigDecimal("1.5"), v0.get(0));
+        Assertions.assertEquals(new BigDecimal("-2.25"), v0.get(1));
+    }
+
+    @Test
+    public void ensureRoundNoArgDelegatesToDefaultPrecision() {
+        // round() should behave like round(Constants.ROUND_PRECISION) and return this
+        BigDecimalVector v0 = new BigDecimalVector(new BigDecimal[]{
+                new BigDecimal("1.718953681"), new BigDecimal("2.3187256185")
+        });
+
+        BigDecimalVector v1 = new BigDecimalVector(new BigDecimal[]{
+                new BigDecimal("1.718953681"), new BigDecimal("2.3187256185")
+        });
+
+        // round() returns this (same instance)
+        BigDecimalVector returned = v0.round();
+        Assertions.assertSame(v0, returned);
+
+        // Compare with explicit round(n)
+        v1.round(main.Constants.ROUND_PRECISION);
+        Assertions.assertEquals(v1, v0);
+    }
+
+    @Test
+    public void ensureRoundToIntegersHandlesNegativeSmallValues() {
+        // Covers the abs(x) < 1 branch + negative handling path
+        BigDecimalVector v0 = new BigDecimalVector(new BigDecimal[]{
+                new BigDecimal("-0.2"), new BigDecimal("-0.9")
+        });
+
+        BigDecimalVector expected = new BigDecimalVector(new BigDecimal[]{
+                BigDecimal.ZERO, new BigDecimal("-1")
+        });
+
+        v0.roundToIntegers();
+        Assertions.assertEquals(expected, v0);
+    }
+
 }

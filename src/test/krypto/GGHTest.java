@@ -52,4 +52,39 @@ public class GGHTest {
             Assertions.assertEquals(v, d);
         }
     }
+
+    @Test
+    public void encrypt_dimensionMismatch_throwsArithmeticException() {
+        final int defaultT = 10, defaultX = 5;
+        final BigInteger defaultB = new BigInteger("3");
+        final int[] defaultK = new int[]{-1, 1};
+
+        // KeySet für Dimension 3
+        GGHKeySet keySet = GGHKeyGenerator.generate(3, defaultB, defaultT, defaultX, defaultK);
+
+        // Vektor hat falsche Dimension (2 statt 3)
+        BigIntegerVector wrongVector = new BigIntegerVector(new BigInteger[]{
+                BigInteger.ONE, BigInteger.TWO
+        });
+
+        Assertions.assertThrows(ArithmeticException.class, () -> GGH.encrypt(wrongVector, keySet));
+    }
+
+    @Test
+    public void decrypt_dimensionMismatch_throwsArithmeticException() {
+        final int defaultT = 10, defaultX = 5;
+        final BigInteger defaultB = new BigInteger("3");
+        final int[] defaultK = new int[]{-1, 1};
+
+        // KeySet für Dimension 3
+        GGHKeySet keySet = GGHKeyGenerator.generate(3, defaultB, defaultT, defaultX, defaultK);
+
+        // "Cipher"-Vektor hat falsche Dimension (4 statt 3)
+        BigIntegerVector wrongCipherVector = new BigIntegerVector(new BigInteger[]{
+                BigInteger.ONE, BigInteger.TWO, BigInteger.TEN, BigInteger.ZERO
+        });
+
+        Assertions.assertThrows(ArithmeticException.class, () -> GGH.decrypt(wrongCipherVector, keySet));
+    }
+
 }

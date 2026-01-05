@@ -6,16 +6,13 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
-import javafx.scene.text.TextAlignment;
-import main.krypto.freqAnalysis;
+import main.krypto.FreqAnalysis;
 
 import javafx.geometry.Insets;
 import javafx.scene.layout.VBox;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
-import javafx.scene.chart.XYChart;
-
 import javafx.scene.chart.XYChart;
 
 import java.util.*;
@@ -125,7 +122,7 @@ public class freqAnalysisPage extends VBox {
                 freqCountField.setText("1");
             }
 
-            Map<String, Integer> freqMap = freqAnalysis.analyze(inputTextArea.getText(), groupSize);
+            Map<String, Integer> freqMap = FreqAnalysis.analyze(inputTextArea.getText(), groupSize);
 
             // --- BarChart füllen ---
             XYChart.Series<String, Number> series = new XYChart.Series<>();
