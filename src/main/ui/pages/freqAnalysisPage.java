@@ -28,6 +28,7 @@ public class freqAnalysisPage extends VBox {
     private final Button analyzeButton = new Button("Analyse starten");
     private final Label freqCountLabel = new Label("Größe der Buchstabengruppe");
 
+
     // BarChart
     private final CategoryAxis xAxis = new CategoryAxis();
     private final NumberAxis yAxis = new NumberAxis();
@@ -42,6 +43,11 @@ public class freqAnalysisPage extends VBox {
         this.setPadding(new Insets(50));
         this.setSpacing(30);
         this.setStyle("-fx-background-color: #ecf0f1;");
+
+        inputTextArea.setId("inputTextArea");
+        freqCountField.setId("freqCountField");
+        analyzeButton.setId("analyzeButton");
+        freqTable.setId("freqTable");
 
         // --- Texteingabe ---
         Label inputLabel = new Label("Texteingabe");

@@ -36,6 +36,7 @@ public class caesarPage extends VBox {
 
         // --- Eingabefelder ---
         inputArea.setPromptText("Hier den Text eingeben...");
+        inputArea.setId("inputArea");
         inputArea.setPrefHeight(150);
         inputArea.setWrapText(true);
         inputArea.setStyle("""
@@ -47,6 +48,7 @@ public class caesarPage extends VBox {
         """);
 
         outputArea.setPromptText("Hier erscheint das Ergebnis...");
+        outputArea.setId("outputArea");
         outputArea.setPrefHeight(150);
         outputArea.setWrapText(true);
         outputArea.setEditable(false);
@@ -63,6 +65,7 @@ public class caesarPage extends VBox {
         keyLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         keyField.setPrefWidth(100);
+        keyField.setId("keyField");
         keyField.setStyle("""
             -fx-font-size: 16px;
             -fx-background-radius: 15;
@@ -82,6 +85,7 @@ public class caesarPage extends VBox {
             -fx-background-radius: 15;
             -fx-padding: 10 20 10 20;
         """);
+        actionBtn.setId("actionBtn");
 
         HBox actionBox = new HBox(actionBtn);
         actionBox.setAlignment(Pos.CENTER_RIGHT);
