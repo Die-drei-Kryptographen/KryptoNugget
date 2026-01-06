@@ -146,7 +146,7 @@ public class gghPage extends VBox {
             try {
                 BigIntegerVector inputVector = parseVector(inputArea.getText());
                 if (encryptMode.isSelected()) {
-                    BigIntegerVector cipher = GGH.encrypt(inputVector, keySet, Integer.parseInt(txtN.getText()), new BigInteger(txtB.getText()));
+                    BigIntegerVector cipher = GGH.encrypt(inputVector, keySet);
                     addToHistory("🔒 ENCRYPT", "Eingabe (m): " + inputVector + "\nErgebnis (c): " + cipher);
                 } else {
                     BigIntegerVector plain = GGH.decrypt(inputVector, keySet);

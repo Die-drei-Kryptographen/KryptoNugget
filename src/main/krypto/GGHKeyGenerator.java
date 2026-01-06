@@ -30,9 +30,9 @@ public class GGHKeyGenerator {
      * @param b the value on the diagonal of the good base
      * @param t the number of unimodular matrices that should be multiplied
      * @param x the number of rounds for the unimodular matrices
-     * @param maxK the max value for k[] = [-k,..,0,..,k] containing all wanted factors for the unimodular matrices
+     * @param maxK the max value for k[] = [-k,..,-1,1,..,k] containing all wanted factors for the unimodular matrices
      * @return a {@code GGHKeySet}
-     */ // TODO: testen
+     */
     public static GGHKeySet generate(int n, BigInteger b, int t, int x, int maxK) {
         int[] k = new int[2 * maxK];
         for(int j = maxK - 1; j >= 0; j--) {

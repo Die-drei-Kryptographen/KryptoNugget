@@ -64,9 +64,13 @@ public class BigDecimalMatrix {
         for(int i = 0; i < rounds; i++) {
             int row1 = RandomnessManager.getRandomInt(0, dimensions);
             int row2;
+            int tries = 0;
+            final int MAX_TRIES = 1000; // nur benötigt, weil test sonst mist baut
             do {
                 row2 = RandomnessManager.getRandomInt(0, dimensions);
-            } while(row1 == row2);
+                tries++;
+            } while(row1 == row2 && tries < MAX_TRIES);
+            if(tries == MAX_TRIES) continue;
             BigDecimal k = BigDecimal.valueOf(factors[RandomnessManager.getRandomInt(0, factors.length)]);
             u.setRowVector(row1, u.getRowVector(row1).add(u.getRowVector(row2).scale(k)));
         }

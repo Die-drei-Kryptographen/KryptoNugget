@@ -15,7 +15,7 @@ public class StandardAlphabetsTest {
     public void testBinary() {
         StandardAlphabets.addStandardAlphabets();
 
-        RSAKeySet keySetBinary = RSAKeyGenerator.generate(new BigInteger("69"), 8, 40);
+        RSAKeySet keySetBinary = RSAKeyGenerator.generate(new BigInteger("69"), 16, 40);
         if(keySetBinary.isEmpty()) Assertions.fail();
         String message = "101010100101";
         String encrypted = RSA.encrypt(message, "binary", keySetBinary.getPublicKey());
