@@ -4,6 +4,7 @@ import main.math.PseudoRandomNumberGenerator;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.MathContext;
 
 public class RandomnessManager {
 
@@ -43,6 +44,7 @@ public class RandomnessManager {
      * @return a pseudo-random BigInteger
      */
     public static BigInteger getRandomNumber(BigInteger seed, BigInteger min, BigInteger max) {
+        if(!isSeedValid(seed)) throw new IllegalArgumentException("seed cannot be a square number");
         RandomnessManager.seed = seed;
         BigInteger result = PseudoRandomNumberGenerator.getRandomBigInteger(seed, centralCounter, min, max);
         centralCounter = centralCounter.add(BigInteger.ONE);
@@ -70,6 +72,7 @@ public class RandomnessManager {
      * @return a pseudo-random BigInteger
      */
     public static BigInteger getRandomNumber(BigInteger seed, int bits) {
+        if(!isSeedValid(seed)) throw new IllegalArgumentException("seed cannot be a square number");
         RandomnessManager.seed = seed;
         BigInteger result = PseudoRandomNumberGenerator.getRandomBigIntegerPrecision(seed, centralCounter, bits);
         centralCounter = centralCounter.add(BigInteger.ONE);
@@ -100,5 +103,17 @@ public class RandomnessManager {
      */
     public static void resetCentralCounter() {
         centralCounter = BigInteger.ONE;
+    }
+
+    private static boolean isSeedValid(BigInteger seed) {
+        BigDecimal seedBigDecimal = new BigDecimal(seed);
+        MathContext mc = new MathContext(Constants.NUMBER_GENERATION_PRECISION);
+        seedBigDecimal = seedBigDecimal.sqrt(mc);
+        try {
+            seedBigDecimal.toBigInteger();
+        } catch(Exception e) {
+            return false;
+        }
+        return true;
     }
 }
