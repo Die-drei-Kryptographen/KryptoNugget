@@ -66,7 +66,6 @@ public class kryptoNuggetFrontend extends Application {
             btn.getStyleClass().add("sidebar-nav-button");
         }
 
-        rsaSidebarBtn.setSelected(true);
         sidebar.getChildren().addAll(navButtons);
         root.setLeft(sidebar);
 

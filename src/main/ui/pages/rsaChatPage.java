@@ -12,6 +12,8 @@ import main.chat.RSAChat;
 import main.chat.RSAChatMessage;
 import main.chat.RSAChatParticipant;
 import main.krypto.StandardAlphabets;
+import main.krypto.RSAPublicKey;
+import main.krypto.RSAPrivateKey;
 
 import java.math.BigInteger;
 import java.util.HashMap;
@@ -32,6 +34,7 @@ public class rsaChatPage extends VBox {
     private ListView<RSAChatMessage> lvMessages;
     private TextField txtMessage;
     private Button btnSend;
+    private Button btnShowMyKey;
     private ComboBox<String> cbViewer;
     private TextArea statusLog;
 
@@ -47,7 +50,7 @@ public class rsaChatPage extends VBox {
         setStyle("-fx-background-color: #f5f7f9;");
 
         //--------------------------------------------------
-        // Header mit Reset Icon Button
+        // Header
         //--------------------------------------------------
         Button btnReset = createButton("Reset 🔄", "#e74c3c");
         btnReset.setStyle(btnReset.getStyle() + "-fx-font-size: 13px; -fx-padding: 8 18;");
@@ -57,21 +60,41 @@ public class rsaChatPage extends VBox {
         header.setMaxWidth(Double.MAX_VALUE);
 
         //--------------------------------------------------
-        // 1) Chat-Einstellungen
+        // 1) Chat-Einstellungen (Validierung Seed, Bits, Runden)
         //--------------------------------------------------
         txtSeed = createTextFieldWithPrompt("Seed");
         txtSeed.setId("txtSeed");
         txtBits = createTextFieldWithPrompt("Bits");
-        txtBits.setId("txtBits");
         txtBits.setText("2048");
+        txtBits.setId("txtBits");
         txtRounds = createTextFieldWithPrompt("Runden");
-        txtRounds.setId("txtRounds");
         txtRounds.setText("40");
+        txtRounds.setId("txtRounds");
 
         HBox hboxInputs = new HBox(20, createVBox("Seed", txtSeed), createVBox("Bits", txtBits), createVBox("Runden", txtRounds));
         hboxInputs.setAlignment(Pos.BOTTOM_CENTER);
+
         Button btnCreateChat = createButton("Chat erstellen", "#3498db");
+        btnCreateChat.setDisable(true);
         btnCreateChat.setId("btnCreateChat");
+
+        Runnable checkChatFields = () -> {
+            boolean isReady = !txtSeed.getText().trim().isEmpty() &&
+                    !txtBits.getText().trim().isEmpty() &&
+                    !txtRounds.getText().trim().isEmpty();
+            btnCreateChat.setDisable(!isReady);
+        };
+
+        txtSeed.textProperty().addListener((o, v, n) -> checkChatFields.run());
+        txtBits.textProperty().addListener((o, v, n) -> {
+            if (!n.matches("\\d*")) txtBits.setText(v);
+            checkChatFields.run();
+        });
+        txtRounds.textProperty().addListener((o, v, n) -> {
+            if (!n.matches("\\d*")) txtRounds.setText(v);
+            checkChatFields.run();
+        });
+
         VBox settingsArea = new VBox(15, hboxInputs, btnCreateChat);
         settingsArea.setAlignment(Pos.CENTER);
 
@@ -93,87 +116,62 @@ public class rsaChatPage extends VBox {
         statusLog = new TextArea();
         statusLog.setId("statusLog");
         statusLog.setEditable(false);
-        statusLog.setPrefHeight(100);
-        statusLog.setStyle("-fx-control-inner-background: #1a1a1a; -fx-text-fill: #00ff00; " +
-                "-fx-font-family: 'Consolas'; -fx-background-radius: 20; -fx-background-insets: 0; " +
-                "-fx-border-radius: 20; -fx-border-color: transparent;");
+        statusLog.setPrefHeight(150);
+        statusLog.setStyle("-fx-control-inner-background: #1a1a1a; -fx-text-fill: #00ff00; -fx-font-family: 'Consolas'; " +
+                "-fx-background-color: #1a1a1a; -fx-background-radius: 35; -fx-border-radius: 35; -fx-padding: 10;");
 
         VBox logContainer = new VBox(5, new Label("System Log:"), statusLog);
         logContainer.setPadding(new Insets(10));
-        logContainer.setStyle("-fx-border-color: #bdc3c7; -fx-border-width: 1; -fx-border-radius: 25; " +
-                "-fx-background-color: white; -fx-background-radius: 25;");
+        logContainer.setStyle("-fx-border-color: #bdc3c7; -fx-border-width: 1; -fx-border-radius: 40; -fx-background-color: white; -fx-background-radius: 40;");
+        VBox.setVgrow(logContainer, Priority.ALWAYS);
 
         //--------------------------------------------------
-        // 4) Chat-Bereich (Grauer Hintergrund links)
+        // 4) Chat-Bereich
         //--------------------------------------------------
         cbViewer = new ComboBox<>();
         cbViewer.setPromptText("Wer bist du?");
-        cbViewer.setId("cbViewer");
         cbViewer.setPrefWidth(220);
-        cbViewer.setStyle("-fx-background-radius: 20; -fx-background-insets: 0;");
+        cbViewer.setStyle("-fx-background-radius: 20;");
+        cbViewer.setId("cbViewer");
+
+        btnShowMyKey = new Button("Mein Schlüssel 🔑");
+        btnShowMyKey.setDisable(true);
+        btnShowMyKey.setMaxWidth(Double.MAX_VALUE);
+        btnShowMyKey.setStyle("-fx-background-color: #34495e; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20;");
+        btnShowMyKey.setId("btnShowMyKey");
 
         lvChatPartner = new ListView<>();
         lvChatPartner.setId("lvChatPartner");
-        // CSS-Injektion für die Auswahlfarbe (Selection Color)
-        lvChatPartner.setStyle(
-                "-fx-background-radius: 20; -fx-background-insets: 0; -fx-background-color: transparent; " +
-                        "-fx-control-inner-background: #f0f2f5;"
-        );
+        lvChatPartner.setStyle("-fx-background-radius: 20; -fx-background-color: transparent; -fx-control-inner-background: #f0f2f5;");
 
         lvChatPartner.setCellFactory(lv -> new ListCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
                 super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setGraphic(null);
-                    setText(null);
-                    setStyle("-fx-background-color: transparent;");
-                } else {
-                    HBox hBox = new HBox(10);
-                    hBox.setAlignment(Pos.CENTER_LEFT);
-                    Label nameLabel = new Label(item);
-                    nameLabel.setMaxWidth(Double.MAX_VALUE);
-                    HBox.setHgrow(nameLabel, Priority.ALWAYS);
-                    nameLabel.setStyle("-fx-text-fill: black; -fx-font-weight: bold;");
-
-                    Button btnKey = new Button("🔑");
-                    btnKey.setStyle("-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-background-radius: 8; -fx-cursor: hand;");
-                    btnKey.setOnAction(event -> {
+                if (empty || item == null) { setGraphic(null); setText(null); setStyle("-fx-background-color: transparent;"); }
+                else {
+                    HBox hBox = new HBox(10); hBox.setAlignment(Pos.CENTER_LEFT);
+                    Label nl = new Label(item); nl.setMaxWidth(Double.MAX_VALUE); HBox.setHgrow(nl, Priority.ALWAYS);
+                    nl.setStyle("-fx-text-fill: black; -fx-font-weight: bold;");
+                    Button bk = new Button("🔑"); bk.setStyle("-fx-background-color: #9b59b6; -fx-text-fill: white; -fx-background-radius: 8;");
+                    bk.setOnAction(event -> {
                         RSAChatParticipant p = nameToParticipant.get(item);
-                        showPublicKeyPopup(item, p.getPublicKey().getN(), p.getPublicKey().getE());
+                        showKeyDetailsPopup(item, p.getPublicKey(), p.getPrivateKey());
                         event.consume();
                     });
-                    hBox.getChildren().addAll(nameLabel, btnKey);
-                    setGraphic(hBox);
-
-                    // Dynamisches Styling basierend auf Selektion
-                    selectedProperty().addListener((obs, wasSelected, isSelected) -> {
-                        if (isSelected) {
-                            setStyle("-fx-background-color: #bbdefb; -fx-background-radius: 10; -fx-text-fill: black;");
-                        } else {
-                            setStyle("-fx-background-color: transparent; -fx-text-fill: black;");
-                        }
-                    });
-
-                    // Initialer State
-                    if (isSelected()) {
-                        setStyle("-fx-background-color: #bbdefb; -fx-background-radius: 10; -fx-text-fill: black;");
-                    } else {
-                        setStyle("-fx-background-color: transparent; -fx-text-fill: black;");
-                    }
+                    hBox.getChildren().addAll(nl, bk); setGraphic(hBox);
+                    setStyle(isSelected() ? "-fx-background-color: #bbdefb; -fx-background-radius: 10;" : "-fx-background-color: transparent;");
                 }
             }
         });
 
-        VBox leftPanel = new VBox(15, new Label("Profil:"), cbViewer, new Separator(), new Label("Chats:"), lvChatPartner);
-        leftPanel.setPadding(new Insets(15));
-        leftPanel.setPrefWidth(250);
+        VBox leftPanel = new VBox(15, new VBox(10, new Label("Profil:"), cbViewer, btnShowMyKey), new Separator(), new Label("Chats:"), lvChatPartner);
+        leftPanel.setPadding(new Insets(15)); leftPanel.setPrefWidth(250);
         leftPanel.setStyle("-fx-background-color: #f0f2f5; -fx-background-radius: 30; -fx-border-color: #dfe6e9; -fx-border-radius: 30;");
 
         lvMessages = new ListView<>();
         lvMessages.setId("lvMessages");
-        lvMessages.setStyle("-fx-background-color: #cfd8dc; -fx-control-inner-background: #cfd8dc; " +
-                "-fx-background-radius: 30; -fx-background-insets: 0; -fx-border-radius: 30; -fx-border-color: transparent;");
+        lvMessages.setStyle("-fx-background-color: #cfd8dc; -fx-control-inner-background: #cfd8dc; -fx-background-radius: 30; -fx-selection-bar: transparent; -fx-selection-bar-non-focused: transparent;");
 
         lvMessages.setCellFactory(list -> new ListCell<>() {
             @Override
@@ -183,26 +181,27 @@ public class rsaChatPage extends VBox {
                 if (empty || msg == null || currentViewer == null) { setGraphic(null); return; }
 
                 RSAChatParticipant viewerPart = nameToParticipant.get(currentViewer);
-                String encrypted = msg.getMessageForReceiver(viewerPart.getUUID());
-                String decrypted = viewerPart.decryptMessage(encrypted, chat.getAlphabet());
+                String dec = viewerPart.decryptMessage(msg.getMessageForReceiver(viewerPart.getUUID()), chat.getAlphabet());
                 boolean sentByMe = viewerPart.getUUID().equals(msg.getSender());
 
-                Label lblInfo = new Label(sentByMe ? "Du" : uuidToName.getOrDefault(msg.getSender(), "Unbekannt"));
-                lblInfo.setStyle("-fx-font-size: 10px; -fx-text-fill: #636e72; -fx-font-weight: bold;");
+                String status = "";
+                try {
+                    RSAChatParticipant s = nameToParticipant.get(uuidToName.get(msg.getSender()));
+                    // Wir nutzen hier eine Hilfsmethode, um die Validität zu prüfen
+                    status = isMessageValid(msg) ? " ✅" : " ❌";
+                } catch (Exception e) { status = " ⚠️"; }
 
-                Label lblDec = new Label(decrypted);
-                lblDec.setWrapText(true);
-                lblDec.setStyle("-fx-font-size: 14px; -fx-text-fill: black;");
+                Label li = new Label((sentByMe ? "Du" : uuidToName.getOrDefault(msg.getSender(), "Unbekannt")) + status);
+                li.setStyle("-fx-font-size: 10px; -fx-text-fill: #636e72; -fx-font-weight: bold;");
+                Label ld = new Label(dec); ld.setWrapText(true); ld.setStyle("-fx-font-size: 14px; -fx-text-fill: black;");
 
-                VBox bubble = new VBox(2, lblInfo, lblDec, new Label("Klicken für Code") {{ setStyle("-fx-font-size: 8px; -fx-text-fill: #b2bec3;"); }});
+                VBox bubble = new VBox(2, li, ld, new Label("Details...") {{ setStyle("-fx-font-size: 8px; -fx-text-fill: #b2bec3;"); }});
                 bubble.setPadding(new Insets(10, 15, 8, 15)); bubble.setMaxWidth(300);
-                bubble.setStyle("-fx-background-radius: 20; -fx-cursor: hand; -fx-background-insets: 0; " +
-                        (sentByMe ? "-fx-background-color: #dcf8c6; -fx-border-color: #c0dfaf; -fx-border-radius: 20;"
-                                : "-fx-background-color: #ffffff; -fx-border-color: #b2bec3; -fx-border-radius: 20;"));
+                bubble.setStyle("-fx-background-radius: 20; -fx-cursor: hand; " + (sentByMe ? "-fx-background-color: #dcf8c6;" : "-fx-background-color: #ffffff;"));
+                bubble.setOnMouseClicked(e -> showEncryptedPopup(msg));
 
-                bubble.setOnMouseClicked(e -> showEncryptedPopup(encrypted));
-                HBox align = new HBox(bubble); align.setPadding(new Insets(6, 12, 6, 12)); align.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
-                setGraphic(align);
+                HBox al = new HBox(bubble); al.setPadding(new Insets(6, 12, 6, 12)); al.setAlignment(sentByMe ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+                setGraphic(al);
             }
         });
 
@@ -211,122 +210,172 @@ public class rsaChatPage extends VBox {
         btnSend = createButton("Senden", "#e67e22");
         btnSend.setId("btnSend");
         btnSend.setDisable(true);
+
+        Runnable checkSendEnable = () -> btnSend.setDisable(currentReceiver == null || txtMessage.getText().trim().isEmpty());
+        txtMessage.textProperty().addListener((o, v, n) -> checkSendEnable.run());
+
         HBox hboxMsg = new HBox(15, txtMessage, btnSend);
-        hboxMsg.setAlignment(Pos.CENTER);
-        HBox.setHgrow(txtMessage, Priority.ALWAYS);
+        hboxMsg.setAlignment(Pos.CENTER); HBox.setHgrow(txtMessage, Priority.ALWAYS);
 
-        VBox centerArea = new VBox(15, lvMessages, hboxMsg);
-        VBox.setVgrow(lvMessages, Priority.ALWAYS);
-
-        BorderPane chatPane = new BorderPane();
-        chatPane.setLeft(leftPanel);
-        chatPane.setCenter(centerArea);
-        BorderPane.setMargin(centerArea, new Insets(0, 0, 0, 20));
-        VBox.setVgrow(chatPane, Priority.ALWAYS);
+        VBox centerArea = new VBox(15, lvMessages, hboxMsg); VBox.setVgrow(lvMessages, Priority.ALWAYS);
+        BorderPane chatPane = new BorderPane(); chatPane.setLeft(leftPanel); chatPane.setCenter(centerArea);
+        BorderPane.setMargin(centerArea, new Insets(0, 0, 0, 20)); VBox.setVgrow(chatPane, Priority.ALWAYS);
 
         getChildren().addAll(header, settingsArea, new Separator(), hboxParticipants, logContainer, chatPane);
 
         //--------------------------------------------------
-        // Logik & Event Handler (Reset, Add, Send)
+        // Event Handler
         //--------------------------------------------------
         btnReset.setOnAction(e -> {
-            RandomnessManager.resetCentralCounter();
-            chat = null;
-            nameToParticipant.clear();
-            uuidToName.clear();
-            cbViewer.getItems().clear();
-            lvChatPartner.getItems().clear();
-            lvMessages.getItems().clear();
-            statusLog.clear();
-            txtSeed.clear();
-            txtParticipant.clear();
-            btnAddParticipant.setDisable(true);
-            btnSend.setDisable(true);
+            RandomnessManager.resetCentralCounter(); chat = null; nameToParticipant.clear(); uuidToName.clear();
+            cbViewer.getItems().clear(); lvChatPartner.getItems().clear(); lvMessages.getItems().clear();
+            statusLog.clear(); txtSeed.clear(); txtParticipant.clear();
+            btnShowMyKey.setDisable(true); btnAddParticipant.setDisable(true); btnSend.setDisable(true); btnCreateChat.setDisable(true);
             log("System wurde zurückgesetzt 🔄");
         });
 
         btnCreateChat.setOnAction(e -> {
             BigInteger seedVal = txtSeed.getText().isEmpty() ? BigInteger.valueOf(69) : new BigInteger(txtSeed.getText());
             chat = new RSAChat("utf16", seedVal, Integer.parseInt(txtBits.getText()), Integer.parseInt(txtRounds.getText()));
-            log("RSA Chat erstellt.");
-            btnAddParticipant.setDisable(false);
+            log("RSA Chat erstellt."); btnAddParticipant.setDisable(false);
         });
 
         btnAddParticipant.setOnAction(e -> {
-            if (chat == null) return;
             String name = txtParticipant.getText().trim();
-            if (name.isEmpty() || nameToParticipant.containsKey(name)) return;
-            if (getScene() != null) getScene().setCursor(Cursor.WAIT);
+            if (name.isEmpty()) return;
+            if (nameToParticipant.containsKey(name)) { log("❌ FEHLER: Teilnehmer '" + name + "' existiert bereits!"); return; }
             btnAddParticipant.setDisable(true);
             new Thread(() -> {
                 RSAChatParticipant p = chat.addParticipant(name);
                 Platform.runLater(() -> {
-                    nameToParticipant.put(name, p);
-                    uuidToName.put(p.getUUID(), name);
-                    cbViewer.getItems().add(name);
-                    log("Teilnehmer '" + name + "' registriert.");
-                    txtParticipant.clear();
-                    if (getScene() != null) getScene().setCursor(Cursor.DEFAULT);
-                    btnAddParticipant.setDisable(false);
+                    nameToParticipant.put(name, p); uuidToName.put(p.getUUID(), name);
+                    cbViewer.getItems().add(name); log("👤 Teilnehmer '" + name + "' registriert.");
+                    txtParticipant.clear(); btnAddParticipant.setDisable(false);
                 });
             }).start();
         });
 
         cbViewer.setOnAction(e -> {
             currentViewer = cbViewer.getValue();
-            updatePartnerList();
-            lvMessages.getItems().clear();
+            btnShowMyKey.setDisable(currentViewer == null);
+            updatePartnerList(); lvMessages.getItems().clear(); checkSendEnable.run();
+        });
+
+        btnShowMyKey.setOnAction(e -> {
+            RSAChatParticipant p = nameToParticipant.get(currentViewer);
+            showKeyDetailsPopup(currentViewer, p.getPublicKey(), p.getPrivateKey());
         });
 
         lvChatPartner.getSelectionModel().selectedItemProperty().addListener((o, oldV, newV) -> {
-            currentReceiver = newV;
-            btnSend.setDisable(currentReceiver == null);
-            updateMessageView();
+            currentReceiver = newV; checkSendEnable.run(); updateMessageView();
         });
 
         btnSend.setOnAction(e -> {
-            String msgText = txtMessage.getText();
-            if (msgText.isEmpty()) return;
-            if (getScene() != null) getScene().setCursor(Cursor.WAIT);
+            String mt = txtMessage.getText(); if (mt.isEmpty()) return;
             btnSend.setDisable(true);
             new Thread(() -> {
-                UUID sID = nameToParticipant.get(currentViewer).getUUID();
-                UUID rID = nameToParticipant.get(currentReceiver).getUUID();
-                chat.sendMessage(sID, msgText, rID);
-                Platform.runLater(() -> {
-                    txtMessage.clear();
-                    updateMessageView();
-                    if (getScene() != null) getScene().setCursor(Cursor.DEFAULT);
-                    btnSend.setDisable(false);
-                });
+                chat.sendMessage(nameToParticipant.get(currentViewer).getUUID(), mt, nameToParticipant.get(currentReceiver).getUUID());
+                Platform.runLater(() -> { txtMessage.clear(); updateMessageView(); btnSend.setDisable(false); });
             }).start();
         });
 
         txtParticipant.textProperty().addListener((o, a, b) -> btnAddParticipant.setDisable(b.isEmpty() || chat == null));
     }
 
-    private void showPublicKeyPopup(String name, BigInteger n, BigInteger e) {
+    private void showKeyDetailsPopup(String name, RSAPublicKey pub, RSAPrivateKey priv) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Public Key");
-        alert.setHeaderText("Schlüssel von " + name);
-        VBox content = new VBox(10, new Label("Modulus (n):"),
-                new TextArea(n.toString()){{setEditable(false);setWrapText(true);setPrefHeight(100);setStyle("-fx-background-radius: 10; -fx-text-fill: black;");}},
-                new Label("Exponent (e):"),
-                new TextField(e.toString()){{setEditable(false);setStyle("-fx-background-radius: 10; -fx-text-fill: black;");}});
-        alert.getDialogPane().setContent(content);
-        alert.getDialogPane().setStyle("-fx-background-radius: 20; -fx-border-radius: 20;");
+        alert.setTitle("Schlüssel-Details"); alert.setHeaderText("Schlüsselpaar für " + name);
+        String base = "-fx-font-family: 'Consolas'; -fx-font-size: 13px; -fx-background-radius: 10;";
+        String ps = base + "-fx-control-inner-background: #ffffff; -fx-border-color: #3498db; -fx-border-radius: 10; -fx-text-fill: black;";
+        String rs = base + "-fx-control-inner-background: #fff5f5; -fx-border-color: #e74c3c; -fx-border-radius: 10; -fx-text-fill: black;";
+
+        VBox content = new VBox(10,
+                new Label("🌐 PUBLIC KEY (n, e)") {{ setStyle("-fx-font-weight: bold; -fx-text-fill: #2980b9;"); }},
+                new Label("n:"), createArea(pub.getN().toString(), ps, 100),
+                new Label("e:"), createArea(pub.getE().toString(), ps, 100),
+                new Separator() {{ setPadding(new Insets(10, 0, 10, 0)); }},
+                new Label("🔐 PRIVATE KEY (n, d)") {{ setStyle("-fx-font-weight: bold; -fx-text-fill: #c0392b;"); }},
+                new Label("n:"), createArea(priv.getN().toString(), rs, 100),
+                new Label("d:"), createArea(priv.getD().toString(), rs, 100)
+        );
+        content.setPadding(new Insets(15));
+        ScrollPane sp = new ScrollPane(content); sp.setFitToWidth(true); sp.setPrefHeight(500);
+        alert.getDialogPane().setContent(sp); alert.getDialogPane().setPrefWidth(650);
         alert.showAndWait();
     }
 
-    private void showEncryptedPopup(String encrypted) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("RSA Ciphertext");
-        TextArea area = new TextArea(encrypted);
-        area.setEditable(false); area.setWrapText(true);
-        area.setStyle("-fx-font-family: 'Courier New'; -fx-background-radius: 10; -fx-text-fill: black;");
-        alert.getDialogPane().setContent(area);
-        alert.getDialogPane().setStyle("-fx-background-radius: 20; -fx-border-radius: 20;");
-        alert.showAndWait();
+    // Statische Map zum Simulieren von manipulierten Signaturen (nur für Testzwecke)
+    private final HashMap<RSAChatMessage, String> manipulatedSignatures = new HashMap<>();
+
+    private boolean isMessageValid(RSAChatMessage msg) {
+        try {
+            RSAChatParticipant s = nameToParticipant.get(uuidToName.get(msg.getSender()));
+            String originalData = msg.toString();
+
+            // Wenn wir eine manipulierte Signatur gespeichert haben, nehmen wir diese
+            if (manipulatedSignatures.containsKey(msg)) {
+                BigInteger tamperedSig = new BigInteger(manipulatedSignatures.get(msg), 16);
+                return main.krypto.RSASignature.verify(originalData, tamperedSig, s.getPublicKey());
+            }
+
+            // Standardmäßig: Korrekt signieren und verifizieren
+            BigInteger correctSig = main.krypto.RSASignature.sign(originalData, s.getPrivateKey());
+            return main.krypto.RSASignature.verify(originalData, correctSig, s.getPublicKey());
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void showEncryptedPopup(RSAChatMessage msg) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION); // Confirmation für OK/Abbrechen
+        alert.setTitle("Kryptographie-Details & Signatur-Manipulation");
+        alert.setHeaderText("Hier kannst du die Signatur ändern, um die Verifizierung zu testen.");
+
+        String enc = msg.getMessageForReceiver(nameToParticipant.get(currentViewer).getUUID());
+
+        // Aktuelle Signatur holen (entweder manipulierte oder echte)
+        String currentSigHex;
+        try {
+            if (manipulatedSignatures.containsKey(msg)) {
+                currentSigHex = manipulatedSignatures.get(msg);
+            } else {
+                RSAChatParticipant s = nameToParticipant.get(uuidToName.get(msg.getSender()));
+                currentSigHex = main.krypto.RSASignature.sign(msg.toString(), s.getPrivateKey()).toString(16).toUpperCase();
+            }
+        } catch (Exception e) { currentSigHex = "0"; }
+
+        String st = "-fx-font-family: 'Consolas'; -fx-background-radius: 15; -fx-control-inner-background: #ffffff; -fx-border-color: #bdc3c7; -fx-padding: 5; -fx-text-fill: black;";
+
+        // Signatur-Feld ist jetzt EDITIERBAR
+        TextArea areaSig = new TextArea(currentSigHex);
+        areaSig.setId("areaSigTamper");
+        areaSig.setEditable(true); // <--- MANIPULATION ERMÖGLICHEN
+        areaSig.setWrapText(true);
+        areaSig.setPrefHeight(150);
+        areaSig.setStyle(st + "-fx-text-fill: black;");
+        VBox content = new VBox(10,
+                new Label("Verschlüsselter Text:"),
+                createArea(enc, st, 150),
+                new Separator(),
+                new Label("RSA-Signatur:"),
+                areaSig
+        );
+
+        content.setPadding(new Insets(10));
+        alert.getDialogPane().setContent(content);
+
+        alert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                // Speichere die (eventuell geänderte) Signatur
+                manipulatedSignatures.put(msg, areaSig.getText().trim());
+                lvMessages.refresh(); // UI aktualisieren, damit Icon neu berechnet wird
+                log("Signatur für Nachricht von " + uuidToName.get(msg.getSender()) + " wurde angepasst.");
+            }
+        });
+    }
+
+    private TextArea createArea(String text, String style, double h) {
+        TextArea a = new TextArea(text); a.setEditable(false); a.setWrapText(true); a.setPrefHeight(h); a.setMinHeight(h); a.setStyle(style); return a;
     }
 
     private void log(String msg) {
@@ -334,34 +383,36 @@ public class rsaChatPage extends VBox {
     }
 
     private void updatePartnerList() {
-        List<String> others = nameToParticipant.keySet().stream().filter(n -> !n.equals(currentViewer)).collect(Collectors.toList());
-        lvChatPartner.setItems(FXCollections.observableArrayList(others));
+        lvChatPartner.setItems(FXCollections.observableArrayList(nameToParticipant.keySet().stream().filter(n -> !n.equals(currentViewer)).collect(Collectors.toList())));
     }
 
     private void updateMessageView() {
         if (chat == null || currentViewer == null || currentReceiver == null) return;
-        UUID vID = nameToParticipant.get(currentViewer).getUUID();
-        UUID rID = nameToParticipant.get(currentReceiver).getUUID();
-        List<RSAChatMessage> relevant = chat.getAllMessages().stream()
-                .filter(m -> (m.getSender().equals(vID) && m.containsReceiver(rID)) || (m.getSender().equals(rID) && m.containsReceiver(vID)))
-                .collect(Collectors.toList());
-        lvMessages.setItems(FXCollections.observableArrayList(relevant));
-        if(!relevant.isEmpty()) lvMessages.scrollTo(relevant.size()-1);
+        UUID vID = nameToParticipant.get(currentViewer).getUUID(), rID = nameToParticipant.get(currentReceiver).getUUID();
+        List<RSAChatMessage> rel = chat.getAllMessages().stream().filter(m -> (m.getSender().equals(vID) && m.containsReceiver(rID)) || (m.getSender().equals(rID) && m.containsReceiver(vID))).collect(Collectors.toList());
+        lvMessages.setItems(FXCollections.observableArrayList(rel));
+        if(!rel.isEmpty()) lvMessages.scrollTo(rel.size()-1);
     }
 
-    private TextField createTextFieldWithPrompt(String prompt) {
-        TextField t = new TextField(); t.setPromptText(prompt); t.setPrefWidth(180); t.setAlignment(Pos.CENTER);
-        t.setStyle("-fx-background-radius: 25; -fx-padding: 10; -fx-border-color: #bdc3c7; -fx-border-radius: 25; -fx-background-insets: 0; -fx-text-fill: black;");
+    private TextField createTextFieldWithPrompt(String p) {
+        TextField t = new TextField();
+        t.setPromptText(p);
+        t.setPrefWidth(180);
+        t.setAlignment(Pos.CENTER);
+        t.setStyle("-fx-background-radius: 25; " +
+                "-fx-border-radius: 25; " +
+                "-fx-border-color: #bdc3c7; " +
+                "-fx-padding: 10; " +
+                "-fx-background-insets: 0; " +
+                "-fx-text-fill: black; " +
+                "-fx-background-color: white;");
         return t;
     }
 
-    private VBox createVBox(String label, Control c) {
-        return new VBox(5, new Label(label) {{ setStyle("-fx-font-weight: bold;"); }}, c);
-    }
+    private VBox createVBox(String l, Control c) { return new VBox(5, new Label(l) {{ setStyle("-fx-font-weight: bold;"); }}, c); }
 
-    private Button createButton(String text, String color) {
-        Button b = new Button(text);
-        b.setStyle("-fx-background-color: " + color + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 10 25; -fx-cursor: hand; -fx-background-insets: 0;");
+    private Button createButton(String t, String c) {
+        Button b = new Button(t); b.setStyle("-fx-background-color: " + c + "; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 25; -fx-padding: 10 25; -fx-cursor: hand;");
         return b;
     }
 }

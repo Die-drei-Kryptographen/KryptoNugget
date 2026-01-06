@@ -28,6 +28,7 @@ public class rsaNumberPage extends VBox {
     private final Button btnGenerateKeys = new Button("RSA-Keys generieren");
     private final Label lblKeyStatus = new Label("Noch keine Keys erzeugt");
 
+
     private final Label lblPublicPreview = new Label("Klicken zum Anzeigen...");
     private final Label lblPrivatePreview = new Label("Klicken zum Anzeigen...");
 
@@ -49,6 +50,8 @@ public class rsaNumberPage extends VBox {
         VBox bitsBox = createRoundedLabeledField("Bits", txtBits, 200);
         txtBits.setText("2048");
         txtBits.setId("txtBits");
+
+        txtSeed.setId("txtSeed");
 
         VBox roundsBox = createRoundedLabeledField("Runden", txtRounds, 200);
         txtRounds.setText("40");
