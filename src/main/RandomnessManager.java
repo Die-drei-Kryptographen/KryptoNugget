@@ -110,10 +110,10 @@ public class RandomnessManager {
         MathContext mc = new MathContext(Constants.NUMBER_GENERATION_PRECISION);
         seedBigDecimal = seedBigDecimal.sqrt(mc);
         try {
-            seedBigDecimal.toBigInteger();
+            seedBigDecimal.toBigIntegerExact();
         } catch(Exception e) {
-            return false;
+            return true;
         }
-        return true;
+        return false;
     }
 }

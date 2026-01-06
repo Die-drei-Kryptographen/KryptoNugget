@@ -136,4 +136,22 @@ public class PseudoRandomNumberGeneratorTest {
 
         Assertions.assertEquals(0, r0.compareTo(r1));
     }
+
+    @Test
+    public void ensureInvalidSeedsThrowException() {
+        try {
+            RandomnessManager.getRandomNumber(new BigInteger("4"), BigInteger.ZERO, BigInteger.TEN);
+            Assertions.fail();
+        } catch(IllegalArgumentException e) {}
+        try {
+            RandomnessManager.getRandomNumber(new BigInteger("4"), 4);
+            Assertions.fail();
+        } catch(IllegalArgumentException e) {}
+        try {
+            RandomnessManager.getRandomNumber(new BigInteger("5"), BigInteger.ZERO, BigInteger.TEN);
+            RandomnessManager.getRandomNumber(new BigInteger("5"), 4);
+        } catch(IllegalArgumentException e) {
+            Assertions.fail();
+        }
+    }
 }
