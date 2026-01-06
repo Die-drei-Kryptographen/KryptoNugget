@@ -78,30 +78,47 @@ public class millerRabinPage extends VBox {
         lblResult.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
             // Aktion bei Button-Klick
-            btnTest.setOnAction(e -> {
-                try {
-                    BigInteger n = new BigInteger(txtNumber.getText());
-                    int rounds = Integer.parseInt(txtRounds.getText());
+        btnTest.setOnAction(e -> {
+            try {
+                BigInteger n = new BigInteger(txtNumber.getText());
+                int rounds = Integer.parseInt(txtRounds.getText());
 
-                    boolean isPrime = MillerRabinTest.executeMillerRabin(n, rounds);
-
-                    if(n.mod(BigInteger.TWO).equals(BigInteger.ZERO)){
-                        lblResult.setText(n +" ist eine gerade Zahl und der Miller-Rabin Test wird nur für ungerade Zahlen ausgeführt!");
-                        lblResult.setStyle("-fx-text-fill: red; -fx-font-size: 16px;");
-                    }else {
-                        if (isPrime) {
-                            lblResult.setText(n + " ist wahrscheinlich eine Primzahl.");
-                            lblResult.setStyle("-fx-text-fill: green; -fx-font-size: 16px;");
-                        } else {
-                            lblResult.setText(n + " ist zusammengesetzt.");
-                            lblResult.setStyle("-fx-text-fill: red; -fx-font-size: 16px;");
-                        }
-                    }
-                } catch (Exception ex) {
-                    lblResult.setText("Ungültige Eingabe!");
-                    lblResult.setStyle("-fx-text-fill: orange; -fx-font-size: 16px;");
+                // Sonderfall 1
+                if (n.equals(BigInteger.ONE)) {
+                    lblResult.setText("1 ist per Definition keine Primzahl.");
+                    lblResult.setStyle("-fx-text-fill: red; -fx-font-size: 16px;");
+                    return;
                 }
-            });
+
+                // Sonderfall 2 (Die einzige gerade Primzahl)
+                if (n.equals(BigInteger.valueOf(2))) {
+                    lblResult.setText("2 ist die kleinste (und einzige gerade) Primzahl.");
+                    lblResult.setStyle("-fx-text-fill: green; -fx-font-size: 16px;");
+                    return;
+                }
+
+                // Check auf gerade Zahlen (größer als 2)
+                if (n.mod(BigInteger.TWO).equals(BigInteger.ZERO)) {
+                    lblResult.setText(n + " ist eine gerade Zahl und der Miller-Rabin Test wird nur für ungerade Zahlen ausgeführt!");
+                    lblResult.setStyle("-fx-text-fill: red; -fx-font-size: 16px;");
+                    return;
+                }
+
+                // Eigentlicher Test
+                boolean isPrime = MillerRabinTest.executeMillerRabin(n, rounds);
+
+                if (isPrime) {
+                    lblResult.setText(n + " ist wahrscheinlich eine Primzahl.");
+                    lblResult.setStyle("-fx-text-fill: green; -fx-font-size: 16px;");
+                } else {
+                    lblResult.setText(n + " ist zusammengesetzt.");
+                    lblResult.setStyle("-fx-text-fill: red; -fx-font-size: 16px;");
+                }
+            } catch (Exception ex) {
+                lblResult.setText("Ungültige Eingabe!");
+                lblResult.setStyle("-fx-text-fill: orange; -fx-font-size: 16px;");
+            }
+        });
 
             getChildren().addAll(hbox, btnTest, lblResult);
         }
