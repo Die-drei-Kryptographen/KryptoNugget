@@ -14,8 +14,8 @@ public class GGHKeyGeneratorTest {
     @Test
     public void ensureGeneratedKeySetIsFilled() {
         RandomnessManager.resetCentralCounter();
-        GGHKeySet keySet = GGHKeyGenerator.generate(2, BigInteger.TWO, 2, 10, new int[]{-3, -2, -1, 1, 2, 3});
-        BigDecimalMatrix z2 = new BigDecimalMatrix(2);
+        GGHKeySet keySet = GGHKeyGenerator.generate(3, BigInteger.TWO, 2, 10, new int[]{-3, -2, -1, 1, 2, 3});
+        BigDecimalMatrix z2 = new BigDecimalMatrix(3);
 
         Assertions.assertNotEquals(z2, keySet.getPublicKey());
         Assertions.assertNotEquals(z2, keySet.getPrivateKey().getKey());
@@ -24,10 +24,10 @@ public class GGHKeyGeneratorTest {
     }
 
     @Test
-    public void ensureGeneratedKeySetIsFilledWithWhenGeratingWithMaxK() {
+    public void ensureGeneratedKeySetIsFilledWhenGeratingWithMaxK() {
         RandomnessManager.resetCentralCounter();
-        GGHKeySet keySet = GGHKeyGenerator.generate(2, BigInteger.TWO, 2, 10, 3);
-        BigDecimalMatrix z2 = new BigDecimalMatrix(2);
+        GGHKeySet keySet = GGHKeyGenerator.generate(3, BigInteger.TWO, 2, 10, 3);
+        BigDecimalMatrix z2 = new BigDecimalMatrix(3);
 
         Assertions.assertNotEquals(z2, keySet.getPublicKey());
         Assertions.assertNotEquals(z2, keySet.getPrivateKey().getKey());

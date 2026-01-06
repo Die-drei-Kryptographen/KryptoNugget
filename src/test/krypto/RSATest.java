@@ -27,9 +27,8 @@ public class RSATest {
     public void ensureDecryptionResultsInOriginalMessage() {
         char[] chars = {'x', '0', '1'};
         RSA.addAlphabet("binary", chars);
-        RSAKeySet keySet = RSAKeyGenerator.generate(8, 40);
-
-        String text = "xxx1";
+        RSAKeySet keySet = RSAKeyGenerator.generate(16, 40);
+        String text = "xxxxxxxx1";
         String encrypted = RSA.encrypt(text, "binary", keySet.getPublicKey());
         String decrypted = RSA.decrypt(encrypted, "binary", keySet.getPrivateKey());
 
@@ -38,7 +37,7 @@ public class RSATest {
 
     @Test
     public void ensureDecryptionOfNumbersResultsInOriginalNumber() {
-        RSAKeySet keySet = RSAKeyGenerator.generate(8, 40);
+        RSAKeySet keySet = RSAKeyGenerator.generate(64, 40);
 
         BigInteger num = new BigInteger("123");
         BigInteger encrypted = RSA.encryptNumber(num, keySet.getPublicKey());

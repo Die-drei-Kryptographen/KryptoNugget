@@ -81,7 +81,7 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
      * Generates a pseudo random pseudo prime BigInteger, does never return 2!
      * @param bits >= 2 the number of bits the prime number will have
      * @param rounds the number of miller-rabin rounds
-     * @return null if the given range is invalid,
+     * @return null if bits < 2,
      * a probable prime number otherwise
      */
     public static BigInteger getPseudoRandomPseudoPrimeNumber(int bits, int rounds) {
