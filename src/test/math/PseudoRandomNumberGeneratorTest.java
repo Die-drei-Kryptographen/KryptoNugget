@@ -121,7 +121,7 @@ public class PseudoRandomNumberGeneratorTest {
 
     @Test
     public void ensureBigDecimalGenerationWorks() {
-        BigDecimal b0 = RandomnessManager.getRandomNumber(BigDecimal.ZERO, BigDecimal.TEN);
+        BigDecimal b0 = RandomnessManager.getRandomNumber(BigDecimal.ZERO, new BigDecimal("1000"));
 
         Assertions.assertThrows(ArithmeticException.class, b0::toBigIntegerExact);
     }
