@@ -16,11 +16,22 @@ public class RSATest {
     public void ensurePaddingIsDone() {
         char[] chars = {'x', '0', '1'};
         RSA.addAlphabet("binary", chars);
-        RSAKeySet keySet = RSAKeyGenerator.generate(8, 40);
-
-        String a = RSA.encrypt("x011", "binary", keySet.getPublicKey());
+        RSAKeySet keySet = RSAKeyGenerator.generate(16, 40); // 8 bit gehen auch, aber nicht wenn alle tests laufen???
+        String a = RSA.encrypt("xxxxxx011", "binary", keySet.getPublicKey());
         String b = RSA.encrypt("011", "binary", keySet.getPublicKey());
         assertEquals(a, b);
+    }
+
+    @Test
+    public void ensureDecryptionIsInvalidIfWrongLength() {
+        char[] chars = {'x', '0', '1'};
+        RSA.addAlphabet("binary", chars);
+        RSAKeySet keySet = RSAKeyGenerator.generate(16, 40);
+        String text = "xxxxxxxx1";
+        String encrypted = RSA.encrypt(text, "binary", keySet.getPublicKey());
+        String decrypted = RSA.decrypt(encrypted.substring(0, 2), "binary", keySet.getPrivateKey());
+
+        assertEquals("Der eingegebene Text ist ungültig", decrypted);
     }
 
     @Test

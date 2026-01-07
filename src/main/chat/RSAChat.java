@@ -26,9 +26,13 @@ public class RSAChat {
     }
 
     public void sendMessage(UUID sender, String message, UUID... receivers) {
-        if(!participantsByUUID.containsKey(sender)) return;
+        if(!participantsByUUID.containsKey(sender)) {
+            throw new NullPointerException("Sender does not exist");
+        }
         for(UUID receiver : receivers) {
-            if(!participantsByUUID.containsKey(receiver)) return;
+            if(!participantsByUUID.containsKey(receiver)) {
+                throw new NullPointerException("At least one receiver does not exist");
+            }
         }
         String messageForSender = RSA.encrypt(message, alphabet, participantsByUUID.get(sender).getPublicKey());
         RSAChatMessage chatMessage = new RSAChatMessage(sender, messageForSender);

@@ -18,6 +18,7 @@ public class BigIntegerMatrixTest {
                 {BigInteger.TWO, BigInteger.TWO, BigInteger.TWO}});
         BigIntegerMatrix m2 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE, BigInteger.TWO}, {BigInteger.ZERO, BigInteger.TWO}});
         BigIntegerMatrix m3 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE, BigInteger.TWO}, {BigInteger.ONE, BigInteger.TWO}});
+        BigIntegerMatrix m4 = new BigIntegerMatrix(new BigInteger[][]{{BigInteger.ONE}, {BigInteger.TWO}});
 
         // Datentypen ungleich: BigIntegerVector vs BigInteger[][] -> false
         Assertions.assertFalse(m0.equals(new BigInteger[][]{{BigInteger.ZERO, BigInteger.ONE, BigInteger.TWO}}));
@@ -31,6 +32,7 @@ public class BigIntegerMatrixTest {
             }
         }
         Assertions.assertFalse(m0.equals(m3)); // gleich groß aber minimal unterschiedlicher inhalt
+        Assertions.assertFalse(m0.equals(m4)); // Dimension mismatch mit columns
     }
 
     @Test
@@ -145,12 +147,25 @@ public class BigIntegerMatrixTest {
                 {new BigInteger("2"), new BigInteger("4")},
                 {new BigInteger("8"), new BigInteger("10")},
         });
+        BigIntegerMatrix m2 = new BigIntegerMatrix(new BigInteger[][]{
+                {new BigInteger("2"), new BigInteger("4")},
+                {new BigInteger("8"), new BigInteger("10")},
+                {new BigInteger("14"), new BigInteger("16")}
+        });
 
         Assertions.assertThrows(ArithmeticException.class, () -> m0.add(m1));
+        Assertions.assertThrows(ArithmeticException.class, () -> m0.add(m2));
         try {
             m0.add(m1);
+            Assertions.fail();
         } catch(ArithmeticException e) {
             Assertions.assertEquals("Matrix dimension mismatch: 3x3 != 2x2", e.getMessage());
+        }
+        try {
+            m0.add(m2);
+            Assertions.fail();
+        } catch(ArithmeticException e) {
+            Assertions.assertEquals("Matrix dimension mismatch: 3x3 != 3x2", e.getMessage());
         }
     }
 

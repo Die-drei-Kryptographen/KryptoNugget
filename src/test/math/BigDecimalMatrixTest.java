@@ -19,6 +19,7 @@ public class BigDecimalMatrixTest {
                 {BigDecimal.TWO, BigDecimal.TWO, BigDecimal.TWO}});
         BigDecimalMatrix m2 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO}, {BigDecimal.ZERO, BigDecimal.TWO}});
         BigDecimalMatrix m3 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE, BigDecimal.TWO}, {BigDecimal.ONE, BigDecimal.TWO}});
+        BigDecimalMatrix m4 = new BigDecimalMatrix(new BigDecimal[][]{{BigDecimal.ONE}, {BigDecimal.TWO}});
 
         // Datentypen ungleich: BigIntegerVector vs BigInteger[][] -> false
         Assertions.assertFalse(m0.equals(new BigInteger[][]{{BigInteger.ZERO, BigInteger.ONE, BigInteger.TWO}}));
@@ -32,6 +33,7 @@ public class BigDecimalMatrixTest {
             }
         }
         Assertions.assertFalse(m0.equals(m3)); // gleich groß aber minimal unterschiedlicher inhalt
+        Assertions.assertFalse(m0.equals(m4)); // Dimension mismatch with columns
     }
 
     @Test
@@ -66,12 +68,12 @@ public class BigDecimalMatrixTest {
         int[] factors = new int[]{-3, -2, -1, 1, 2, 3};
         BigDecimalMatrix m0 = BigDecimalMatrix.getUnimodularMatrix(2, 15, factors);
         BigDecimalMatrix m1 = BigDecimalMatrix.getUnimodularMatrix(3, 10, factors);
-
-        System.out.println(m0);
-        System.out.println(m1);
+        BigDecimalMatrix m2 = BigDecimalMatrix.getUnimodularMatrix(1, 10, factors);
+        BigDecimalMatrix u1 = BigDecimalMatrix.getUnitMatrix(1);
 
         Assertions.assertEquals(BigInteger.ONE, m0.getDeterminant().abs().toBigInteger());
         Assertions.assertEquals(BigInteger.ONE, m1.getDeterminant().abs().toBigInteger());
+        Assertions.assertEquals(u1, m2);
     }
 
     @Test
@@ -202,12 +204,25 @@ public class BigDecimalMatrixTest {
                 {new BigDecimal("2"), new BigDecimal("4")},
                 {new BigDecimal("8"), new BigDecimal("10")},
         });
+        BigDecimalMatrix m2 = new BigDecimalMatrix(new BigDecimal[][]{
+                {new BigDecimal("2"), new BigDecimal("4")},
+                {new BigDecimal("8"), new BigDecimal("10")},
+                {new BigDecimal("9"), new BigDecimal("12")}
+        });
 
         Assertions.assertThrows(ArithmeticException.class, () -> m0.add(m1));
+        Assertions.assertThrows(ArithmeticException.class, () -> m0.add(m2));
         try {
             m0.add(m1);
+            Assertions.fail();
         } catch(ArithmeticException e) {
             Assertions.assertEquals("Matrix dimension mismatch: 3x3 != 2x2", e.getMessage());
+        }
+        try {
+            m0.add(m2);
+            Assertions.fail();
+        } catch(ArithmeticException e) {
+            Assertions.assertEquals("Matrix dimension mismatch: 3x3 != 3x2", e.getMessage());
         }
     }
 
@@ -361,5 +376,37 @@ public class BigDecimalMatrixTest {
         } catch(ArithmeticException e) {
             Assertions.fail();
         }
+    }
+
+    @Test
+    public void ensureSwapRowsDoesNothingIfRowsIdentical() {
+        BigDecimalMatrix m0 = new BigDecimalMatrix(new BigDecimal[][]{
+                {new BigDecimal("1")}, {new BigDecimal("2")},
+        });
+        BigDecimalMatrix m1 = new BigDecimalMatrix(new BigDecimal[][]{
+                {new BigDecimal("1")}, {new BigDecimal("2")}
+        });
+
+        m0.swapRows(m0.getContent(), 0, 0);
+
+        Assertions.assertEquals(m1, m0);
+    }
+
+    @Test
+    public void ensureApproximatelyEqualsReturnsFalseIfDimensionsMismatch() {
+        BigDecimalMatrix m0 = new BigDecimalMatrix(new BigDecimal[][]{
+                {new BigDecimal("1"), new BigDecimal("3")},
+                {new BigDecimal("2"), new BigDecimal("4")}
+        });
+        BigDecimalMatrix m1 = new BigDecimalMatrix(new BigDecimal[][]{
+                {new BigDecimal("1"), new BigDecimal("3")},
+        });
+        BigDecimalMatrix m2 = new BigDecimalMatrix(new BigDecimal[][]{
+                {new BigDecimal("1")},
+                {new BigDecimal("2")}
+        });
+
+        Assertions.assertFalse(m0.approximatelyEquals(m1)); // row mismatch
+        Assertions.assertFalse(m0.approximatelyEquals(m2)); // column mismatch
     }
 }

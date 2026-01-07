@@ -39,27 +39,44 @@ public class RSAKeyGeneratorTest {
     }
 
     @Test
-    public void ensureKeySetIsEmptyWhenBitsTooSmall() {
-        RSAKeySet keySet = RSAKeyGenerator.generate(2, 40); // keine primzahlen in [0, 1]
-        RSAKeySet keySet1 =  RSAKeyGenerator.generate(4, 40); // nur eine primzahl in [2, 3]
-
-        Assertions.assertTrue(keySet.isEmpty());
-        Assertions.assertTrue(keySet1.isEmpty());
+    public void ensureExceptionIsThrownWhenBitsTooSmall() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSAKeyGenerator.generate( 2, 40); // keine primzahlen in [0, 1]
+        });
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSAKeyGenerator.generate(4, 40); // nur eine primzahl in [2, 3]
+        });
+        Assertions.assertThrows(ArithmeticException.class, () -> {
+            RSAKeyGenerator.generateTwoDifferentPrimes(4, 40);
+        });
     }
 
     @Test
-    public void ensureKeySetIsEmptyWhenBitsTooSmallWithSeed() {
-        RSAKeySet keySet = RSAKeyGenerator.generate(new BigInteger("42"), 2, 40); // keine primzahlen in [0, 1]
-        RSAKeySet keySet1 =  RSAKeyGenerator.generate(new BigInteger("42"), 4, 40); // nur eine primzahl in [2, 3]
-
-        Assertions.assertTrue(keySet.isEmpty());
-        Assertions.assertTrue(keySet1.isEmpty());
+    public void ensureExceptionIsThrownWhenBitsTooSmallWithSeed() {
+        BigInteger seed = new BigInteger("42");
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSAKeyGenerator.generate(seed, 2, 40); // keine primzahlen in [0, 1]
+        });
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSAKeyGenerator.generate(seed, 4, 40); // nur eine primzahl in [2, 3]
+        });
+        Assertions.assertThrows(ArithmeticException.class, () -> {
+            RSAKeyGenerator.generateTwoDifferentPrimes(seed, 4, 40);
+        });
     }
 
     @Test
-    public void ensureKeySetIsEmptyWhenBitsUneven() {
-        RSAKeySet keySet = RSAKeyGenerator.generate(5, 40);
-        Assertions.assertTrue(keySet.isEmpty());
+    public void ensureExceptionIsThrownWhenBitsUneven() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSAKeyGenerator.generate(5, 40);
+        });
+    }
+
+    @Test
+    public void ensureExceptionIsThrownWhenBitsUnevenWithSeed() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSAKeyGenerator.generate(new BigInteger("42"), 5, 40);
+        });
     }
 
     @Test

@@ -1,5 +1,6 @@
 package main.krypto;
 
+import javafx.util.Pair;
 import main.RandomnessManager;
 import main.math.ExtendedEuclideanAlgorithm;
 
@@ -16,19 +17,15 @@ public class RSAKeyGenerator {
      * @param rounds the number of miller-rabin rounds for the primality test
      * @return a RSAKeySet which consists of two keys (public and private).
      * Each key contains two BigIntegers, the public key contains n and e, the private key contains n and d
-     * Returns an empty RSAKeySet = (0, 0, 0) if something went wrong
+     * @throws IllegalArgumentException if bits < 6
+     * @throws ArithmeticException if no two primes could be found in the range, is very unlikely because MAX_TRIES is 1000
      */
     public static RSAKeySet generate(BigInteger seed, int bits, int rounds) {
-        if(bits % 2 != 0) return new RSAKeySet(BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO);
-        BigInteger p = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(seed, bits / 2, rounds);
-        BigInteger q = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(seed, bits / 2, rounds);
-        if(p == null || q == null) return new RSAKeySet(BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO);
-        int tries = 0;
-        while(tries < MAX_TRIES && (p.compareTo(q) == 0 || q == null)) {
-            q = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(seed, bits / 2, rounds);
-            tries++;
-        }
-        if(p.compareTo(q) == 0 || q == null) return new RSAKeySet(BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO);
+        if(bits % 2 != 0) throw new IllegalArgumentException("bits must be even");
+        if(bits < 6) throw new IllegalArgumentException("bits must be at least 6");
+        Pair<BigInteger, BigInteger> primes = generateTwoDifferentPrimes(seed, bits, rounds);
+        BigInteger p = primes.getKey();
+        BigInteger q = primes.getValue();
         BigInteger n = p.multiply(q);
         BigInteger phi = p.subtract(BigInteger.ONE).multiply(q.subtract(BigInteger.ONE));
         BigInteger e;
@@ -49,19 +46,15 @@ public class RSAKeyGenerator {
      * @param rounds the number of miller-rabin rounds for the primality test
      * @return a RSAKeySet which consists of two keys (public and private).
      * Each key contains two BigIntegers, the public key contains n and e, the private key contains n and d
-     * Returns an empty RSAKeySet = (0, 0, 0) if something went wrong
+     * @throws IllegalArgumentException if bits < 6
+     * @throws ArithmeticException if no two primes could be found in the range, is very unlikely because MAX_TRIES is 1000
      */
     public static RSAKeySet generate(int bits, int rounds) {
-        if(bits % 2 != 0) return new RSAKeySet(BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO);
-        BigInteger p = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(bits / 2, rounds);
-        BigInteger q = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(bits / 2, rounds);
-        if(p == null || q == null) return new RSAKeySet(BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO);
-        int tries = 0;
-        while(tries < MAX_TRIES && (p.compareTo(q) == 0 || q == null)) {
-            q = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(bits / 2, rounds);
-            tries++;
-        }
-        if(p.compareTo(q) == 0 || q == null) return new RSAKeySet(BigInteger.ZERO, BigInteger.ZERO, BigInteger.ZERO);
+        if(bits % 2 != 0) throw new IllegalArgumentException("bits must be even");
+        if(bits < 6) throw new IllegalArgumentException("bits must be at least 6");
+        Pair<BigInteger, BigInteger> primes = generateTwoDifferentPrimes(bits, rounds);
+        BigInteger p = primes.getKey();
+        BigInteger q = primes.getValue();
         BigInteger n = p.multiply(q);
         BigInteger phi = p.subtract(BigInteger.ONE).multiply(q.subtract(BigInteger.ONE));
         BigInteger e;
@@ -74,5 +67,49 @@ public class RSAKeyGenerator {
         } while(eeaResult.gcd.compareTo(BigInteger.ONE) != 0);
         BigInteger d = ExtendedEuclideanAlgorithm.modInverse(e, phi);
         return new RSAKeySet(n, e, d);
+    }
+
+    /**
+     * Should only be used internally and for testing
+     * @param bits the number of bits the primes should have
+     * @param rounds the number of Miller-Rabin rounds
+     * @return two different primes with n bits
+     * @throws ArithmeticException if no two primes could be found in range
+     */
+    public static Pair<BigInteger, BigInteger> generateTwoDifferentPrimes(BigInteger seed, int bits, int rounds) {
+        BigInteger p = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(seed, bits / 2, rounds);
+        BigInteger q = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(seed, bits / 2, rounds);
+        int tries = 0;
+        while(tries < MAX_TRIES && p.compareTo(q) == 0) {
+            q = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(seed, bits / 2, rounds);
+            tries++;
+        }
+        if(p.compareTo(q) == 0) {
+            // very unlikely to occur because MAX_TRIES is 1000, therefore not testable
+            throw new ArithmeticException("no two primes could be found in range in " + MAX_TRIES + " tries");
+        }
+        return new Pair<>(p, q);
+    }
+
+    /**
+     * Should only be used internally and for testing
+     * @param bits the number of bits the primes should have
+     * @param rounds the number of Miller-Rabin rounds
+     * @return two different primes with n bits
+     * @throws ArithmeticException if no two primes could be found in range
+     */
+    public static Pair<BigInteger, BigInteger> generateTwoDifferentPrimes(int bits, int rounds) {
+        BigInteger p = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(bits / 2, rounds);
+        BigInteger q = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(bits / 2, rounds);
+        int tries = 0;
+        while(tries < MAX_TRIES && p.compareTo(q) == 0) {
+            q = PseudoRandomPseudoPrimeNumberGenerator.getPseudoRandomPseudoPrimeNumber(bits / 2, rounds);
+            tries++;
+        }
+        if(p.compareTo(q) == 0) {
+            // very unlikely to occur because MAX_TRIES is 1000, therefore not testable
+            throw new ArithmeticException("no two primes could be found in range in " + MAX_TRIES + " tries");
+        }
+        return new Pair<>(p, q);
     }
 }

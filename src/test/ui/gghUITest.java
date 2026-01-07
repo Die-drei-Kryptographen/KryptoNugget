@@ -47,7 +47,7 @@ public class gghUITest extends ApplicationTest {
         clickOn("#txtN").eraseText(1).write("3");
         clickOn("#txtB").eraseText(3).write("100");
         clickOn("#txtX").eraseText(1).write("5");
-        clickOn("#txtK").eraseText(3).write("1,2");
+        clickOn("#txtK").eraseText(3).write("3");
 
         clickOn("#btnGen");
 
@@ -63,7 +63,7 @@ public class gghUITest extends ApplicationTest {
         clickOn("#txtN").eraseText(1).write("3");
         clickOn("#txtB").eraseText(3).write("100");
         clickOn("#txtX").eraseText(1).write("5");
-        clickOn("#txtK").eraseText(3).write("1,2");
+        clickOn("#txtK").eraseText(3).write("3");
         clickOn("#btnGen");
 
         // Input schreiben und verschlüsseln

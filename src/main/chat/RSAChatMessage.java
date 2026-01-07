@@ -22,7 +22,9 @@ public class RSAChatMessage {
     }
 
     public String getMessageForReceiver(UUID receiver) {
-        if(!messageForReceivers.containsKey(receiver)) return null;
+        if(!messageForReceivers.containsKey(receiver)) {
+            throw new NullPointerException("Receiver does not exist");
+        }
         return messageForReceivers.get(receiver);
     }
 

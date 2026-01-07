@@ -23,7 +23,7 @@ public class gghPage extends VBox {
     private final TextField txtB = new TextField("100");
     private final TextField txtT = new TextField("2");
     private final TextField txtX = new TextField("5");
-    private final TextField txtK = new TextField("1, 2");
+    private final TextField txtK = new TextField("3");
 
     //Konstruktor der Page
     public gghPage() {
@@ -120,9 +120,7 @@ public class gghPage extends VBox {
                 BigInteger b = new BigInteger(txtB.getText());
                 int t = Integer.parseInt(txtT.getText());
                 int x = Integer.parseInt(txtX.getText());
-                String[] kParts = txtK.getText().split(",");
-                int[] k = new int[kParts.length];
-                for(int i=0; i<kParts.length; i++) k[i] = Integer.parseInt(kParts[i].trim());
+                int k = Integer.parseInt(txtX.getText());
 
                 keySet = GGHKeyGenerator.generate(n, b, t, x, k);
                 actionBtn.setDisable(false);
