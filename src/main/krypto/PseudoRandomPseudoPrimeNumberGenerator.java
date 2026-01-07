@@ -4,11 +4,10 @@ import main.RandomnessManager;
 import main.math.ListOfLowPrimes;
 
 import java.math.BigInteger;
-import java.util.concurrent.TimeUnit;
 
 public class PseudoRandomPseudoPrimeNumberGenerator {
 
-    private static final int MAX_TRIES = 100000;
+    private static final int MAX_TRIES = 10_000;
 
     /**
      * Generates a pseudo random pseudo prime BigInteger, does never return 2!
@@ -27,7 +26,7 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
         if(min.compareTo(max) >= 0) return null; // max <= min? => ungültig
         if(min.add(BigInteger.ONE).compareTo(max) == 0 && !doSimplePrimeCheck(min)) return BigInteger.ZERO; // ranges mit einer geraden oder sicher nicht primen zahl rausfiltern
         BigInteger p;
-        int i = 0; // geht maximal 2^31 zahlen durch, bricht dann ab
+        int i = 0;
         do {
             p = RandomnessManager.getRandomNumber(seed, min, max);
             i++;
@@ -51,7 +50,7 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
         if(min.compareTo(max) >= 0) return null; // max <= min? => ungültig
         if(min.add(BigInteger.ONE).compareTo(max) == 0 && !doSimplePrimeCheck(min)) return BigInteger.ZERO; // ranges mit einer geraden oder sicher nicht primen zahl rausfiltern
         BigInteger p;
-        int i = 1; // geht maximal 2^31 zahlen durch, bricht dann ab
+        int i = 1;
         do {
             p = RandomnessManager.getRandomNumber(min, max);
             i++;
@@ -67,9 +66,10 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
      * @param rounds the number of miller-rabin rounds
      * @return null if the given range is invalid,
      * a probable prime number otherwise
+     * @throws IllegalArgumentException if bits < 2
      */
     public static BigInteger getPseudoRandomPseudoPrimeNumber(BigInteger seed, int bits, int rounds) {
-        if(bits < 2) return null;
+        if(bits < 2) throw new IllegalArgumentException("bits must be at least 2");
         BigInteger p;
         do {
             p = RandomnessManager.getRandomNumber(seed, bits);
@@ -81,11 +81,11 @@ public class PseudoRandomPseudoPrimeNumberGenerator {
      * Generates a pseudo random pseudo prime BigInteger, does never return 2!
      * @param bits >= 2 the number of bits the prime number will have
      * @param rounds the number of miller-rabin rounds
-     * @return null if bits < 2,
-     * a probable prime number otherwise
+     * @return a probable prime number
+     * @throws IllegalArgumentException if bits < 2
      */
     public static BigInteger getPseudoRandomPseudoPrimeNumber(int bits, int rounds) {
-        if(bits < 2) return null;
+        if(bits < 2) throw new IllegalArgumentException("bits must be at least 2");
         BigInteger p;
         do {
             p = RandomnessManager.getRandomNumber(bits);
