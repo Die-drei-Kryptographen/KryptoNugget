@@ -15,7 +15,7 @@ import main.krypto.*;
 
 import java.math.BigInteger;
 
-public class rsaNumberPage extends VBox {
+public class rsaNumberPage extends VBox { // Zurück zu VBox für vertikales Stapeln
 
     private RSAKeySet keySet;
     private final TextArea inputArea = new TextArea();
@@ -29,61 +29,59 @@ public class rsaNumberPage extends VBox {
     private final Label lblKeyStatus = new Label("Noch keine Keys erzeugt");
 
 
+
     private final Label lblPublicPreview = new Label("Klicken zum Anzeigen...");
     private final Label lblPrivatePreview = new Label("Klicken zum Anzeigen...");
 
     public rsaNumberPage() {
-        setSpacing(25);
+        setSpacing(0); // Spacing auf 0, da wir die Abstände intern regeln
         setAlignment(Pos.TOP_CENTER);
-        setPadding(new Insets(40, 60, 40, 60));
         setStyle("-fx-background-color: #ecf0f1;");
-        setMaxWidth(Double.MAX_VALUE);
 
+        lblKeyStatus.setId("lblKeyStatus");
+
+        // 1. Der scrollbare Inhaltsbereich
+        VBox scrollContent = new VBox(25);
+        scrollContent.setAlignment(Pos.TOP_CENTER);
+        scrollContent.setPadding(new Insets(40, 60, 20, 60));
+        scrollContent.setStyle("-fx-background-color: #ecf0f1;");
+
+        ScrollPane scrollPane = new ScrollPane(scrollContent);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setStyle("-fx-background-color: transparent; -fx-background: #ecf0f1; -fx-border-color: transparent;");
+        VBox.setVgrow(scrollPane, Priority.ALWAYS); // Die ScrollPane nimmt den restlichen Platz ein
+
+        // --- Inhalt für den Scroll-Bereich ---
         Label title = new Label("RSA Zahlenmodus");
         title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
 
-        // --- Key Konfiguration ---
-        HBox keyInputBox = new HBox(25);
+        HBox keyInputBox = new HBox(25,
+                createRoundedLabeledField("Seed", txtSeed, 240),
+                createRoundedLabeledField("Bits", txtBits, 200),
+                createRoundedLabeledField("Runden", txtRounds, 200)
+        );
         keyInputBox.setAlignment(Pos.CENTER);
-
-        VBox seedBox = createRoundedLabeledField("Seed", txtSeed, 240);
-        VBox bitsBox = createRoundedLabeledField("Bits", txtBits, 200);
         txtBits.setText("2048");
         txtBits.setId("txtBits");
-
         txtSeed.setId("txtSeed");
-
-        VBox roundsBox = createRoundedLabeledField("Runden", txtRounds, 200);
         txtRounds.setText("40");
         txtRounds.setId("txtRounds");
-        keyInputBox.getChildren().addAll(seedBox, bitsBox, roundsBox);
 
-        btnGenerateKeys.setStyle("""
-            -fx-font-size: 15px;
-            -fx-background-color: #2ecc71;
-            -fx-text-fill: white;
-            -fx-background-radius: 20;
-            -fx-padding: 10 30;
-            -fx-cursor: hand;
-            -fx-font-weight: bold;
-        """);
+        btnGenerateKeys.setStyle("-fx-font-size: 15px; -fx-background-color: #2ecc71; -fx-text-fill: white; -fx-background-radius: 20; -fx-padding: 10 30; -fx-cursor: hand; -fx-font-weight: bold;");
         btnGenerateKeys.setId("btnGenerateKeys");
 
-        // --- Key Vorschau ---
-        HBox displayKeysBox = new HBox(25);
-        displayKeysBox.setAlignment(Pos.CENTER);
-        displayKeysBox.setMaxWidth(1200);
-        displayKeysBox.getChildren().addAll(
+        HBox displayKeysBox = new HBox(25,
                 createPreviewCard("Public Key (e, n)", lblPublicPreview, true),
                 createPreviewCard("Private Key (d, n)", lblPrivatePreview, false)
         );
+        displayKeysBox.setAlignment(Pos.CENTER);
+        displayKeysBox.setMaxWidth(1200);
 
-        // --- Haupt-Formularbereich ---
         VBox mainContent = new VBox(25);
         mainContent.setAlignment(Pos.CENTER);
         mainContent.setMaxWidth(1200);
 
-        // --- RadioButtons (Vergrößert) ---
         RadioButton encryptMode = new RadioButton("Verschlüsseln");
         encryptMode.setId("rbEncrypt");
         encryptMode.setToggleGroup(modeGroup);
@@ -92,7 +90,6 @@ public class rsaNumberPage extends VBox {
         decryptMode.setId("rbDecrypt");
         decryptMode.setToggleGroup(modeGroup);
 
-        // CSS für größere RadioButtons und Text
         String radioStyle = "-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2c3e50; -fx-cursor: hand;";
         encryptMode.setStyle(radioStyle);
         decryptMode.setStyle(radioStyle);
@@ -106,43 +103,33 @@ public class rsaNumberPage extends VBox {
         outputArea.setId("outputArea");
         outputArea.setEditable(false);
 
-        // --- Aktions-Button (Kleiner und Zentriert) ---
-        actionBtn.setStyle("""
-            -fx-font-size: 18px; 
-            -fx-background-color: #3498db; 
-            -fx-text-fill: white; 
-            -fx-background-radius: 15; 
-            -fx-padding: 12 50; 
-            -fx-cursor: hand;
-            -fx-font-weight: bold;
-        """);
+        mainContent.getChildren().addAll(modeBox, new Separator(), createSectionLabel("Eingabe"), inputArea, createSectionLabel("Ausgabe"), outputArea);
+        scrollContent.getChildren().addAll(title, keyInputBox, btnGenerateKeys, lblKeyStatus, displayKeysBox, new Separator(), mainContent);
+
+        // 2. Der fixierte Button-Bereich (unten)
+        actionBtn.setStyle("-fx-font-size: 18px; -fx-background-color: #3498db; -fx-text-fill: white; -fx-background-radius: 15; -fx-padding: 12 80; -fx-cursor: hand; -fx-font-weight: bold;");
         actionBtn.setDisable(true);
-
-        HBox actionAlign = new HBox(actionBtn);
         actionBtn.setId("btnAction");
-        actionAlign.setAlignment(Pos.CENTER); // Jetzt zentriert statt rechtsbündig
 
-        mainContent.getChildren().addAll(
-                modeBox,
-                new Separator(),
-                createSectionLabel("Eingabe"), inputArea,
-                createSectionLabel("Ausgabe"), outputArea,
-                actionAlign
-        );
+        HBox bottomBar = new HBox(actionBtn);
+        bottomBar.setAlignment(Pos.CENTER);
+        bottomBar.setPadding(new Insets(20));
+        bottomBar.setStyle("-fx-background-color: white; -fx-border-color: #bdc3c7; -fx-border-width: 1 0 0 0;"); // Trennlinie oben
 
         setupLogic(encryptMode);
 
-        getChildren().addAll(title, keyInputBox, btnGenerateKeys, lblKeyStatus, displayKeysBox, new Separator(), mainContent);
+        // Alles zur Haupt-VBox hinzufügen
+        this.getChildren().addAll(scrollPane, bottomBar);
     }
+
+    // --- Hilfsmethoden (identisch zu deinem Code) ---
 
     private VBox createRoundedLabeledField(String labelText, TextField tf, double width) {
         Label l = new Label(labelText);
         l.setStyle("-fx-text-fill: #7f8c8d; -fx-font-weight: bold; -fx-font-size: 14px;");
         tf.setStyle("-fx-font-size: 14px; -fx-background-radius: 15; -fx-border-radius: 15; -fx-border-color: #bdc3c7; -fx-padding: 10; -fx-background-color: white;");
         tf.setPrefWidth(width);
-        VBox box = new VBox(8, l, tf);
-        box.setAlignment(Pos.CENTER_LEFT);
-        return box;
+        return new VBox(8, l, tf);
     }
 
     private void applyLargeAreaStyle(TextArea ta, String prompt) {
@@ -150,7 +137,6 @@ public class rsaNumberPage extends VBox {
         ta.setPrefHeight(250);
         ta.setWrapText(true);
         ta.setStyle("-fx-font-size: 14px; -fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #bdc3c7; -fx-padding: 15; -fx-background-color: white;");
-        VBox.setVgrow(ta, Priority.ALWAYS);
     }
 
     private Label createSectionLabel(String text) {
@@ -178,13 +164,10 @@ public class rsaNumberPage extends VBox {
                     BigInteger seed = seedText.isEmpty() ? BigInteger.valueOf(69) : new BigInteger(seedText);
                     int bits = Integer.parseInt(bitsText);
                     int rounds = Integer.parseInt(roundsText);
-
                     RSAKeySet generatedKeys = RSAKeyGenerator.generate(seed, bits, rounds);
-
                     Platform.runLater(() -> {
                         this.keySet = generatedKeys;
                         lblKeyStatus.setText("Schlüssel bereit!");
-                        lblKeyStatus.setId("lblKeyStatus");
                         lblKeyStatus.setStyle("-fx-text-fill: #27ae60; -fx-font-weight: bold;");
                         lblPublicPreview.setText("Public Key bereit (Klicken)");
                         lblPrivatePreview.setText("Private Key bereit (Klicken)");
@@ -192,10 +175,7 @@ public class rsaNumberPage extends VBox {
                         setLoadingState(false);
                     });
                 } catch (Exception ex) {
-                    Platform.runLater(() -> {
-                        setLoadingState(false);
-                        showError("Fehler", "Generierung fehlgeschlagen: " + ex.getMessage());
-                    });
+                    Platform.runLater(() -> { setLoadingState(false); showError("Fehler", ex.getMessage()); });
                 }
             }).start();
         });
@@ -203,27 +183,16 @@ public class rsaNumberPage extends VBox {
         actionBtn.setOnAction(e -> {
             try {
                 BigInteger val = new BigInteger(inputArea.getText().trim());
-                if (encryptMode.isSelected()) {
-                    outputArea.setText(RSA.encryptNumber(val, keySet.getPublicKey()).toString());
-                } else {
-                    outputArea.setText(RSA.decryptNumber(val, keySet.getPrivateKey()).toString());
-                }
-            } catch (Exception ex) {
-                showError("Fehler", "Bitte eine gültige Zahl eingeben.");
-            }
+                if (encryptMode.isSelected()) outputArea.setText(RSA.encryptNumber(val, keySet.getPublicKey()).toString());
+                else outputArea.setText(RSA.decryptNumber(val, keySet.getPrivateKey()).toString());
+            } catch (Exception ex) { showError("Fehler", "Bitte eine gültige Zahl eingeben."); }
         });
     }
 
     private void setLoadingState(boolean isLoading) {
-        if (isLoading) {
-            this.setCursor(Cursor.WAIT);
-            btnGenerateKeys.setDisable(true);
-            btnGenerateKeys.setText("Berechne...");
-        } else {
-            this.setCursor(Cursor.DEFAULT);
-            btnGenerateKeys.setDisable(false);
-            btnGenerateKeys.setText("RSA-Keys generieren");
-        }
+        this.setCursor(isLoading ? Cursor.WAIT : Cursor.DEFAULT);
+        btnGenerateKeys.setDisable(isLoading);
+        btnGenerateKeys.setText(isLoading ? "Berechne..." : "RSA-Keys generieren");
     }
 
     private VBox createPreviewCard(String title, Label previewLabel, boolean isPublic) {
@@ -234,9 +203,7 @@ public class rsaNumberPage extends VBox {
         previewLabel.setAlignment(Pos.CENTER);
         previewLabel.setOnMouseClicked(e -> {
             if (keySet != null) {
-                String keyContent = isPublic ?
-                        "e: " + keySet.getPublicKey().getE() + "\n\nn: " + keySet.getPublicKey().getN() :
-                        "d: " + keySet.getPrivateKey().getD() + "\n\nn: " + keySet.getPrivateKey().getN();
+                String keyContent = isPublic ? "e: " + keySet.getPublicKey().getE() + "\nn: " + keySet.getPublicKey().getN() : "d: " + keySet.getPrivateKey().getD() + "\nn: " + keySet.getPrivateKey().getN();
                 showKeyPopup(title, keyContent);
             }
         });
