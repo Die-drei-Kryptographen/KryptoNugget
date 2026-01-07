@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
+import java.util.UUID;
 
 public class RSAChatTest {
 
@@ -85,5 +86,40 @@ public class RSAChatTest {
         Assertions.assertEquals(message, alice.decryptMessage(lastMessage.getMessageForReceiver(alice.getUUID()), chat.getAlphabet()));
         Assertions.assertEquals(message, bob.decryptMessage(lastMessage.getMessageForReceiver(bob.getUUID()), chat.getAlphabet()));
         Assertions.assertEquals(message, charlie.decryptMessage(lastMessage.getMessageForReceiver(charlie.getUUID()), chat.getAlphabet()));
+    }
+
+    @Test
+    public void ensureGetMessageForReceiverThrowsExceptionIfReceiverDoesNotExist() {
+        StandardAlphabets.addStandardAlphabets();
+        RSAChat chat = new RSAChat("ascii", new BigInteger("69"), 64, 4);
+        RSAChatParticipant alice = chat.addParticipant("alice");
+        RSAChatParticipant bob = chat.addParticipant("bob");
+        String message = "Moin Bob";
+
+        chat.sendMessage(alice.getUUID(), message, bob.getUUID());
+        RSAChatMessage chatMessage = chat.getAllMessages().getLast();
+
+        Assertions.assertThrows(NullPointerException.class,
+                () -> chatMessage.getMessageForReceiver(UUID.randomUUID())
+        );
+    }
+
+    @Test
+    public void ensureSendMessageThrowsExceptionIfSenderOrReceiverDoesNotExist() {
+        StandardAlphabets.addStandardAlphabets();
+        RSAChat chat = new RSAChat("ascii", new BigInteger("69"), 64, 4);
+        RSAChatParticipant alice = chat.addParticipant("alice");
+        RSAChatParticipant bob = chat.addParticipant("bob");
+        String message = "Moin Bob";
+
+        Assertions.assertThrows(NullPointerException.class,
+                () -> chat.sendMessage(UUID.randomUUID(), message, bob.getUUID())
+        );
+        Assertions.assertThrows(NullPointerException.class,
+                () -> chat.sendMessage(alice.getUUID(), message, UUID.randomUUID())
+        );
+        Assertions.assertThrows(NullPointerException.class,
+                () -> chat.sendMessage(alice.getUUID(), message, bob.getUUID(), UUID.randomUUID())
+        );
     }
 }
