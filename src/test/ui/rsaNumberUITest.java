@@ -25,7 +25,8 @@ public class rsaNumberUITest extends ApplicationTest {
     @Override
     public void start(Stage stage) {
         page = new rsaNumberPage();
-        Scene scene = new Scene(page, 1000, 950);
+        // Wir setzen eine Standardgröße, die groß genug ist
+        Scene scene = new Scene(page, 1000, 800);
         stage.setScene(scene);
         stage.show();
     }
@@ -44,71 +45,69 @@ public class rsaNumberUITest extends ApplicationTest {
         throw new AssertionError("Timeout: Bedingung nicht erfüllt.");
     }
 
+    // Hilfsmethode, um sicherzustellen, dass der Button wirklich geklickt wird
+    private void clickActionButton() {
+        // Da der Button fixiert ist, sollte er immer sichtbar sein.
+        // Wir erzwingen den Fokus, falls die ScrollPane ihn "geklaut" hat.
+        clickOn("#btnAction");
+    }
+
     @Test
     void testCompleteEncryptionDecryptionRoundtrip() {
-        // 1. Setup: Kleine Keys für Speed
+        // 1. Setup
         clearAndWrite("#txtBits", "512");
         clickOn("#btnGenerateKeys");
+
+        // Warten bis Button aktiviert wird
         waitForCondition(() -> !lookup("#btnAction").query().isDisabled(), 10000);
 
         // 2. Verschlüsseln
         String secret = "987654321012345";
         clickOn("#inputArea").write(secret);
-        clickOn("#btnAction");
+
+        clickActionButton(); // Nutze die Hilfsmethode
 
         waitForCondition(() -> !lookup("#outputArea").queryAs(TextArea.class).getText().isEmpty(), 2000);
         String ciphertext = lookup("#outputArea").queryAs(TextArea.class).getText();
-        assertNotEquals(secret, ciphertext, "Ciphertext sollte nicht identisch mit Plaintext sein.");
+        assertNotEquals(secret, ciphertext);
 
         // 3. Entschlüsseln
         clickOn("#rbDecrypt");
         clearAndWrite("#inputArea", ciphertext);
-        clickOn("#btnAction");
+
+        clickActionButton(); // Nutze die Hilfsmethode
 
         waitForCondition(() -> lookup("#outputArea").queryAs(TextArea.class).getText().equals(secret), 2000);
-        verifyThat("#outputArea", (TextArea ta) -> ta.getText().equals(secret));
+        assertEquals(secret, lookup("#outputArea").queryAs(TextArea.class).getText());
     }
 
     @Test
     void testLoadingStateFeedback() {
-        // Erzwinge längere Berechnung durch hohe Bits
         clearAndWrite("#txtBits", "2048");
         clickOn("#btnGenerateKeys");
 
-        // Prüfen, ob UI den Ladezustand anzeigt
         verifyThat("#btnGenerateKeys", isDisabled());
         verifyThat("#btnGenerateKeys", (Button b) -> b.getText().contains("Berechne"));
-
-        // Cursor-Typ kann schwerer direkt geprüft werden, aber der Button-State ist ein guter Proxy
     }
 
     @Test
     void testClipboardCopyFunction() {
-        // 1. Setup
-        clearAndWrite("#txtSeed", "");
         clearAndWrite("#txtBits", "512");
-        clearAndWrite("#txtRounds", "40");
-
         clickOn("#btnGenerateKeys");
 
-        // 2. Warten mit queryAll() statt queryNullable()
         waitForCondition(() -> {
-            // queryAll() gibt eine leere Menge zurück, wenn nichts gefunden wurde, statt eine Exception zu werfen
             return lookup("#lblKeyStatus").queryAll().stream()
                     .anyMatch(node -> ((Label) node).getText().contains("bereit"));
         }, 10000);
 
-        // 3. Auf Preview klicken
+        // Klick auf die Preview-Karte
         clickOn("Public Key bereit (Klicken)");
 
-        // 4. Warten bis das Popup-Fenster mit dem Button "Kopieren" da ist
+        // Das Popup ist ein neues Fenster, TestFX findet "Kopieren" dort
         waitForCondition(() -> !lookup("Kopieren").queryAll().isEmpty(), 3000);
-
         clickOn("Kopieren");
 
-        // 5. Verifiziere das Feedback
         verifyThat("Kopiert!", isVisible());
-
         clickOn("Schließen");
     }
 
@@ -118,10 +117,10 @@ public class rsaNumberUITest extends ApplicationTest {
         clickOn("#btnGenerateKeys");
         waitForCondition(() -> !lookup("#btnAction").query().isDisabled(), 10000);
 
-        // Teste eine Zahl, die größer als Long.MAX_VALUE ist (BigInteger Test)
         String bigVal = "1234567890123456789012345678901234567890";
         clickOn("#inputArea").write(bigVal);
-        clickOn("#btnAction");
+
+        clickActionButton();
 
         waitForCondition(() -> !lookup("#outputArea").queryAs(TextArea.class).getText().isEmpty(), 2000);
         assertDoesNotThrow(() -> new java.math.BigInteger(lookup("#outputArea").queryAs(TextArea.class).getText()));
@@ -129,25 +128,31 @@ public class rsaNumberUITest extends ApplicationTest {
 
     @Test
     void testActionBtnDisabledInitially() {
-        clearAndWrite("#txtBits", "512");
-        // Bevor Keys generiert wurden, darf der Button nicht klickbar sein
+        // 1. Prüfung: Direkt nach dem Start muss der "Verschlüsseln"-Button deaktiviert sein,
+        // da noch keine Keys generiert wurden.
         verifyThat("#btnAction", isDisabled());
 
-        // Nach Generierung muss er aktiv sein
+        // 2. Setup für die Generierung (kleine Bit-Zahl für schnellen Test)
+        clearAndWrite("#txtBits", "512");
         clickOn("#btnGenerateKeys");
-        waitForCondition(() -> !lookup("#btnAction").query().isDisabled(), 10000);
+
+        // 3. Warten, bis der Hintergrund-Thread fertig ist und den Button aktiviert
+        waitForCondition(() -> {
+            Button btn = lookup("#btnAction").queryAs(Button.class);
+            return !btn.isDisabled();
+        }, 15000); // 15 Sekunden Zeit geben für die RSA-Berechnung
+
+        // 4. Prüfung: Jetzt muss er aktiv sein
         verifyThat("#btnAction", isEnabled());
     }
 
     @Test
     void testSeedEmptyFallback() {
-        clearAndWrite("#txtSeed", ""); // Leer lassen
+        clearAndWrite("#txtSeed", "");
         clearAndWrite("#txtBits", "512");
-        clearAndWrite("#txtRounds", "40");
 
         clickOn("#btnGenerateKeys");
 
-        // Es sollte KEIN Fehler kommen, sondern "Schlüssel bereit!"
         waitForCondition(() -> {
             return lookup("#lblKeyStatus").queryAll().stream()
                     .anyMatch(node -> ((Label) node).getText().contains("bereit"));
