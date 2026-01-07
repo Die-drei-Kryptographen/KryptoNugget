@@ -12,10 +12,13 @@ import javafx.scene.layout.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import main.krypto.*;
-
 import java.math.BigInteger;
 
+//Das ist die Page für den RSA-Zahlenmodus
+
 public class rsaNumberPage extends VBox {
+
+    //Hier werden alle UI-Elemente, die für die Page gebraucht werden, initalisiert
 
     private RSAKeySet keySet;
     private final TextArea inputArea = new TextArea();
@@ -27,12 +30,13 @@ public class rsaNumberPage extends VBox {
     private final Button actionBtn = new Button("Verschlüsseln");
     private final Button btnGenerateKeys = new Button("RSA-Keys generieren");
     private final Label lblKeyStatus = new Label("Noch keine Keys erzeugt");
-
-
     private final Label lblPublicPreview = new Label("Klicken zum Anzeigen...");
     private final Label lblPrivatePreview = new Label("Klicken zum Anzeigen...");
 
+    //Konstruktor der rsaNumberPage
+
     public rsaNumberPage() {
+
         setSpacing(25);
         setAlignment(Pos.TOP_CENTER);
         setPadding(new Insets(40, 60, 40, 60));
@@ -42,7 +46,6 @@ public class rsaNumberPage extends VBox {
         Label title = new Label("RSA Zahlenmodus");
         title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
 
-        // --- Key Konfiguration ---
         HBox keyInputBox = new HBox(25);
         keyInputBox.setAlignment(Pos.CENTER);
 
@@ -58,6 +61,7 @@ public class rsaNumberPage extends VBox {
         txtRounds.setId("txtRounds");
         keyInputBox.getChildren().addAll(seedBox, bitsBox, roundsBox);
 
+        //Button zum Generieren der Keys
         btnGenerateKeys.setStyle("""
             -fx-font-size: 15px;
             -fx-background-color: #2ecc71;
@@ -69,7 +73,6 @@ public class rsaNumberPage extends VBox {
         """);
         btnGenerateKeys.setId("btnGenerateKeys");
 
-        // --- Key Vorschau ---
         HBox displayKeysBox = new HBox(25);
         displayKeysBox.setAlignment(Pos.CENTER);
         displayKeysBox.setMaxWidth(1200);
@@ -78,12 +81,11 @@ public class rsaNumberPage extends VBox {
                 createPreviewCard("Private Key (d, n)", lblPrivatePreview, false)
         );
 
-        // --- Haupt-Formularbereich ---
         VBox mainContent = new VBox(25);
         mainContent.setAlignment(Pos.CENTER);
         mainContent.setMaxWidth(1200);
 
-        // --- RadioButtons (Vergrößert) ---
+        //Das sind die Radiobuttons, um zwischen Ver-und Entschlüsseln wechseln zu können
         RadioButton encryptMode = new RadioButton("Verschlüsseln");
         encryptMode.setId("rbEncrypt");
         encryptMode.setToggleGroup(modeGroup);
@@ -92,7 +94,7 @@ public class rsaNumberPage extends VBox {
         decryptMode.setId("rbDecrypt");
         decryptMode.setToggleGroup(modeGroup);
 
-        // CSS für größere RadioButtons und Text
+        //Style für die Radiobuttons
         String radioStyle = "-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #2c3e50; -fx-cursor: hand;";
         encryptMode.setStyle(radioStyle);
         decryptMode.setStyle(radioStyle);
@@ -100,13 +102,16 @@ public class rsaNumberPage extends VBox {
         HBox modeBox = new HBox(60, encryptMode, decryptMode);
         modeBox.setAlignment(Pos.CENTER);
 
+        //Eimgabefeld
         applyLargeAreaStyle(inputArea, "Zahl zum Verschlüsseln eingeben...");
         inputArea.setId("inputArea");
+
+        //Ausgabefeld
         applyLargeAreaStyle(outputArea, "Ergebnis erscheint hier...");
         outputArea.setId("outputArea");
         outputArea.setEditable(false);
 
-        // --- Aktions-Button (Kleiner und Zentriert) ---
+        //Der Button, der die Entschlüsselung und Verschlüsselung der Zahl im Eingabefeld auslöst
         actionBtn.setStyle("""
             -fx-font-size: 18px; 
             -fx-background-color: #3498db; 
@@ -120,7 +125,7 @@ public class rsaNumberPage extends VBox {
 
         HBox actionAlign = new HBox(actionBtn);
         actionBtn.setId("btnAction");
-        actionAlign.setAlignment(Pos.CENTER); // Jetzt zentriert statt rechtsbündig
+        actionAlign.setAlignment(Pos.CENTER);
 
         mainContent.getChildren().addAll(
                 modeBox,
@@ -134,6 +139,9 @@ public class rsaNumberPage extends VBox {
 
         getChildren().addAll(title, keyInputBox, btnGenerateKeys, lblKeyStatus, displayKeysBox, new Separator(), mainContent);
     }
+
+
+    //Hilfsmethoden um Style bei mehreren UI-Elementen zu ändern, ohne immer wieder das gleiche zu tun
 
     private VBox createRoundedLabeledField(String labelText, TextField tf, double width) {
         Label l = new Label(labelText);
@@ -159,6 +167,8 @@ public class rsaNumberPage extends VBox {
         return l;
     }
 
+
+    //In dieser Methode befindet sich die Logik für den generateKeyButton und für den actionBtn, der die Verschlüsselung und Entschlüsselung auslöst
     private void setupLogic(RadioButton encryptMode) {
         modeGroup.selectedToggleProperty().addListener((obs, oldVal, newVal) -> {
             boolean isEncrypt = encryptMode.isSelected();
@@ -214,6 +224,7 @@ public class rsaNumberPage extends VBox {
         });
     }
 
+    //Methode, um bei generieren der Keys die Ausgabe des StatusLabels zu regeln
     private void setLoadingState(boolean isLoading) {
         if (isLoading) {
             this.setCursor(Cursor.WAIT);
@@ -226,6 +237,7 @@ public class rsaNumberPage extends VBox {
         }
     }
 
+    //Baut die Anzeige des Private Key und Public Keys zusammen, die man im UI sieht. Also die drauf steht Klick mich an für Private/Public Key
     private VBox createPreviewCard(String title, Label previewLabel, boolean isPublic) {
         Label t = new Label(title);
         t.setStyle("-fx-text-fill: #2c3e50; -fx-font-weight: bold; -fx-font-size: 15px;");
@@ -245,6 +257,7 @@ public class rsaNumberPage extends VBox {
         return box;
     }
 
+    //Popup Fenster, wenn man sich Public Key oder Private Key im Detail anzeigen will
     private void showKeyPopup(String title, String content) {
         Stage popup = new Stage();
         popup.initModality(Modality.APPLICATION_MODAL);
@@ -277,6 +290,7 @@ public class rsaNumberPage extends VBox {
         popup.showAndWait();
     }
 
+    //Methode, um Errors auszugeben
     private void showError(String title, String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
