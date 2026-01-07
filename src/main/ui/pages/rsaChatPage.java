@@ -4,7 +4,6 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Cursor;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import main.RandomnessManager;
@@ -14,22 +13,21 @@ import main.chat.RSAChatParticipant;
 import main.krypto.StandardAlphabets;
 import main.krypto.RSAPublicKey;
 import main.krypto.RSAPrivateKey;
-
 import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+//Page für den RSAChat
 public class rsaChatPage extends VBox {
 
+    //Hier werden alle UI-Elemente oder Hilfselemente für die Logik initialisiert
     private RSAChat chat;
     private final HashMap<String, RSAChatParticipant> nameToParticipant = new HashMap<>();
     private final HashMap<UUID, String> uuidToName = new HashMap<>();
-
     private String currentViewer;
     private String currentReceiver;
-
     private ListView<String> lvChatPartner;
     private ListView<RSAChatMessage> lvMessages;
     private TextField txtMessage;
@@ -37,11 +35,12 @@ public class rsaChatPage extends VBox {
     private Button btnShowMyKey;
     private ComboBox<String> cbViewer;
     private TextArea statusLog;
-
     private TextField txtSeed, txtBits, txtRounds, txtParticipant;
 
+    //Konstruktor der rsaChatPage
     public rsaChatPage() {
 
+        //Hinzufügen der StandardAlhphabets, wichtig für Chat-Initialisierung und die Kommunikation
         StandardAlphabets.addStandardAlphabets();
 
         setSpacing(25);
@@ -49,9 +48,6 @@ public class rsaChatPage extends VBox {
         setPadding(new Insets(20));
         setStyle("-fx-background-color: #f5f7f9;");
 
-        //--------------------------------------------------
-        // Header
-        //--------------------------------------------------
         Button btnReset = createButton("Reset 🔄", "#e74c3c");
         btnReset.setStyle(btnReset.getStyle() + "-fx-font-size: 13px; -fx-padding: 8 18;");
 
@@ -59,9 +55,7 @@ public class rsaChatPage extends VBox {
         header.setAlignment(Pos.TOP_RIGHT);
         header.setMaxWidth(Double.MAX_VALUE);
 
-        //--------------------------------------------------
-        // 1) Chat-Einstellungen (Validierung Seed, Bits, Runden)
-        //--------------------------------------------------
+        //Eingabelemente für die Chatinitalisierung
         txtSeed = createTextFieldWithPrompt("Seed");
         txtSeed.setId("txtSeed");
         txtBits = createTextFieldWithPrompt("Bits");
@@ -71,13 +65,16 @@ public class rsaChatPage extends VBox {
         txtRounds.setText("40");
         txtRounds.setId("txtRounds");
 
+        //Diese werden dann in eine horizontale Box hinzugefügt
         HBox hboxInputs = new HBox(20, createVBox("Seed", txtSeed), createVBox("Bits", txtBits), createVBox("Runden", txtRounds));
         hboxInputs.setAlignment(Pos.BOTTOM_CENTER);
 
+        //Button zum Erstellen des Chats
         Button btnCreateChat = createButton("Chat erstellen", "#3498db");
         btnCreateChat.setDisable(true);
         btnCreateChat.setId("btnCreateChat");
 
+        //Listener, um zu prüfen, ob alle Felder Inhalt besitzen
         Runnable checkChatFields = () -> {
             boolean isReady = !txtSeed.getText().trim().isEmpty() &&
                     !txtBits.getText().trim().isEmpty() &&
@@ -98,9 +95,7 @@ public class rsaChatPage extends VBox {
         VBox settingsArea = new VBox(15, hboxInputs, btnCreateChat);
         settingsArea.setAlignment(Pos.CENTER);
 
-        //--------------------------------------------------
-        // 2) Teilnehmer hinzufügen
-        //--------------------------------------------------
+        //Hier ist das Eingabefeld und der Button zum Hinzufügen eines Teilnehmers
         txtParticipant = createTextFieldWithPrompt("Name eingeben");
         txtParticipant.setId("txtParticipant");
         Button btnAddParticipant = createButton("Teilnehmer hinzufügen", "#2ecc71");
@@ -110,9 +105,7 @@ public class rsaChatPage extends VBox {
         HBox hboxParticipants = new HBox(20, createVBox("Neuer Teilnehmer", txtParticipant), btnAddParticipant);
         hboxParticipants.setAlignment(Pos.BOTTOM_CENTER);
 
-        //--------------------------------------------------
-        // 3) Status Log
-        //--------------------------------------------------
+        //Hier ist der StatusLog, welcher jegliche Events, die im UI passieren ausgibt
         statusLog = new TextArea();
         statusLog.setId("statusLog");
         statusLog.setEditable(false);
@@ -125,25 +118,27 @@ public class rsaChatPage extends VBox {
         logContainer.setStyle("-fx-border-color: #bdc3c7; -fx-border-width: 1; -fx-border-radius: 40; -fx-background-color: white; -fx-background-radius: 40;");
         VBox.setVgrow(logContainer, Priority.ALWAYS);
 
-        //--------------------------------------------------
-        // 4) Chat-Bereich
-        //--------------------------------------------------
+        //Hier started schon der Chatbereich
+        //Zuerst die Combobox für die Auswahl aus welcher Sicht man gerade schreibt
         cbViewer = new ComboBox<>();
         cbViewer.setPromptText("Wer bist du?");
         cbViewer.setPrefWidth(220);
         cbViewer.setStyle("-fx-background-radius: 20;");
         cbViewer.setId("cbViewer");
 
+        //Button zum Anzeigen des eigenenen Schlüssels
         btnShowMyKey = new Button("Mein Schlüssel 🔑");
         btnShowMyKey.setDisable(true);
         btnShowMyKey.setMaxWidth(Double.MAX_VALUE);
         btnShowMyKey.setStyle("-fx-background-color: #34495e; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20;");
         btnShowMyKey.setId("btnShowMyKey");
 
+        //Liste der Chats/Chatpartner
         lvChatPartner = new ListView<>();
         lvChatPartner.setId("lvChatPartner");
         lvChatPartner.setStyle("-fx-background-radius: 20; -fx-background-color: transparent; -fx-control-inner-background: #f0f2f5;");
 
+        //Hier wird diese Liste konfiguriert
         lvChatPartner.setCellFactory(lv -> new ListCell<>() {
             @Override
             protected void updateItem(String item, boolean empty) {
@@ -169,10 +164,12 @@ public class rsaChatPage extends VBox {
         leftPanel.setPadding(new Insets(15)); leftPanel.setPrefWidth(250);
         leftPanel.setStyle("-fx-background-color: #f0f2f5; -fx-background-radius: 30; -fx-border-color: #dfe6e9; -fx-border-radius: 30;");
 
+        //Das ist die Liste der ChatMessage für den jeweiligen Chat
         lvMessages = new ListView<>();
         lvMessages.setId("lvMessages");
         lvMessages.setStyle("-fx-background-color: #cfd8dc; -fx-control-inner-background: #cfd8dc; -fx-background-radius: 30; -fx-selection-bar: transparent; -fx-selection-bar-non-focused: transparent;");
 
+        //Hier wird diese Liste konfiguriert
         lvMessages.setCellFactory(list -> new ListCell<>() {
             @Override
             protected void updateItem(RSAChatMessage msg, boolean empty) {
@@ -205,8 +202,10 @@ public class rsaChatPage extends VBox {
             }
         });
 
+        //Hier ist das Eingabefeld für die Nachricht, die man verschicken möchte
         txtMessage = createTextFieldWithPrompt("Nachricht...");
         txtMessage.setId("txtMessage");
+        //Und das ist der Button zum Versenden einer Nachricht
         btnSend = createButton("Senden", "#e67e22");
         btnSend.setId("btnSend");
         btnSend.setDisable(true);
@@ -223,9 +222,7 @@ public class rsaChatPage extends VBox {
 
         getChildren().addAll(header, settingsArea, new Separator(), hboxParticipants, logContainer, chatPane);
 
-        //--------------------------------------------------
-        // Event Handler
-        //--------------------------------------------------
+        //Hier sind die ganzen EventHandler der Buttons und die Logik, die ausgeführt werden soll, wenn diese geklickt werden
         btnReset.setOnAction(e -> {
             RandomnessManager.resetCentralCounter(); chat = null; nameToParticipant.clear(); uuidToName.clear();
             cbViewer.getItems().clear(); lvChatPartner.getItems().clear(); lvMessages.getItems().clear();
@@ -282,6 +279,7 @@ public class rsaChatPage extends VBox {
         txtParticipant.textProperty().addListener((o, a, b) -> btnAddParticipant.setDisable(b.isEmpty() || chat == null));
     }
 
+    //Popup, um die Keys anzuzeigen. Sowohl für Chatpartner, als auch für einen selber
     private void showKeyDetailsPopup(String name, RSAPublicKey pub, RSAPrivateKey priv) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Schlüssel-Details"); alert.setHeaderText("Schlüsselpaar für " + name);
@@ -304,21 +302,19 @@ public class rsaChatPage extends VBox {
         alert.showAndWait();
     }
 
-    // Statische Map zum Simulieren von manipulierten Signaturen (nur für Testzwecke)
     private final HashMap<RSAChatMessage, String> manipulatedSignatures = new HashMap<>();
 
+    //Hier wird mithilfe der RSASignature Klasse überprüft, ob die Signatur für die Nachricht korrekt ist oder nicht
     private boolean isMessageValid(RSAChatMessage msg) {
         try {
             RSAChatParticipant s = nameToParticipant.get(uuidToName.get(msg.getSender()));
             String originalData = msg.toString();
 
-            // Wenn wir eine manipulierte Signatur gespeichert haben, nehmen wir diese
             if (manipulatedSignatures.containsKey(msg)) {
                 BigInteger tamperedSig = new BigInteger(manipulatedSignatures.get(msg), 16);
                 return main.krypto.RSASignature.verify(originalData, tamperedSig, s.getPublicKey());
             }
 
-            // Standardmäßig: Korrekt signieren und verifizieren
             BigInteger correctSig = main.krypto.RSASignature.sign(originalData, s.getPrivateKey());
             return main.krypto.RSASignature.verify(originalData, correctSig, s.getPublicKey());
         } catch (Exception e) {
@@ -326,6 +322,7 @@ public class rsaChatPage extends VBox {
         }
     }
 
+    //Das ist die Methode, die ausgeführt wird, wenn man auf eine MessageBubble klickt, um sich die Details anzeigen zu lassen
     private void showEncryptedPopup(RSAChatMessage msg) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION); // Confirmation für OK/Abbrechen
         alert.setTitle("Kryptographie-Details & Signatur-Manipulation");
@@ -333,7 +330,6 @@ public class rsaChatPage extends VBox {
 
         String enc = msg.getMessageForReceiver(nameToParticipant.get(currentViewer).getUUID());
 
-        // Aktuelle Signatur holen (entweder manipulierte oder echte)
         String currentSigHex;
         try {
             if (manipulatedSignatures.containsKey(msg)) {
@@ -346,10 +342,9 @@ public class rsaChatPage extends VBox {
 
         String st = "-fx-font-family: 'Consolas'; -fx-background-radius: 15; -fx-control-inner-background: #ffffff; -fx-border-color: #bdc3c7; -fx-padding: 5; -fx-text-fill: black;";
 
-        // Signatur-Feld ist jetzt EDITIERBAR
         TextArea areaSig = new TextArea(currentSigHex);
         areaSig.setId("areaSigTamper");
-        areaSig.setEditable(true); // <--- MANIPULATION ERMÖGLICHEN
+        areaSig.setEditable(true);
         areaSig.setWrapText(true);
         areaSig.setPrefHeight(150);
         areaSig.setStyle(st + "-fx-text-fill: black;");
@@ -374,10 +369,7 @@ public class rsaChatPage extends VBox {
         });
     }
 
-    private TextArea createArea(String text, String style, double h) {
-        TextArea a = new TextArea(text); a.setEditable(false); a.setWrapText(true); a.setPrefHeight(h); a.setMinHeight(h); a.setStyle(style); return a;
-    }
-
+    //Update Methoden für das Frontend des Chats/Chatpartner/Log
     private void log(String msg) {
         statusLog.appendText("[" + java.time.LocalTime.now().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")) + "] " + msg + "\n");
     }
@@ -392,6 +384,11 @@ public class rsaChatPage extends VBox {
         List<RSAChatMessage> rel = chat.getAllMessages().stream().filter(m -> (m.getSender().equals(vID) && m.containsReceiver(rID)) || (m.getSender().equals(rID) && m.containsReceiver(vID))).collect(Collectors.toList());
         lvMessages.setItems(FXCollections.observableArrayList(rel));
         if(!rel.isEmpty()) lvMessages.scrollTo(rel.size()-1);
+    }
+
+    //Hilfsmethoden für die Erstellung gewisser UI-Elemente, um Code zu sparen
+    private TextArea createArea(String text, String style, double h) {
+        TextArea a = new TextArea(text); a.setEditable(false); a.setWrapText(true); a.setPrefHeight(h); a.setMinHeight(h); a.setStyle(style); return a;
     }
 
     private TextField createTextFieldWithPrompt(String p) {

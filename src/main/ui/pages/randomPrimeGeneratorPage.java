@@ -5,17 +5,19 @@ import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import main.krypto.PseudoRandomPseudoPrimeNumberGenerator;
-
 import java.math.BigInteger;
+
+//Page für die Generierung von zufälligen Primzahlen
 
 public class randomPrimeGeneratorPage extends VBox {
 
+    //Konstruktor der Page
     public randomPrimeGeneratorPage() {
         setSpacing(30);
         setAlignment(Pos.CENTER);
         setStyle("-fx-background-color: #ecf0f1; -fx-padding: 50;");
 
-        // --- Eingabe: Miller-Rabin Runden ---
+        //Eingabe Miller Rabin Runden
         Label lblRounds = new Label("Miller-Rabin Runden");
         lblRounds.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
@@ -34,7 +36,7 @@ public class randomPrimeGeneratorPage extends VBox {
         VBox boxRounds = new VBox(5, lblRounds, txtRounds);
         boxRounds.setAlignment(Pos.CENTER);
 
-        // --- Eingabe: Untere Grenze ---
+        //Eingabe: Untere Grenze
         Label lblLower = new Label("Untere Grenze");
         lblLower.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
@@ -53,7 +55,7 @@ public class randomPrimeGeneratorPage extends VBox {
         VBox boxLower = new VBox(5, lblLower, txtLower);
         boxLower.setAlignment(Pos.CENTER);
 
-        // --- Eingabe: Obere Grenze ---
+        //Eingabe: Obere Grenze
         Label lblUpper = new Label("Obere Grenze");
         lblUpper.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
@@ -72,11 +74,11 @@ public class randomPrimeGeneratorPage extends VBox {
         VBox boxUpper = new VBox(5, lblUpper, txtUpper);
         boxUpper.setAlignment(Pos.CENTER);
 
-        // --- Eingabefelder nebeneinander ---
+        //Eingabefelder werden einer horizontalen Box hinzugefügt
         HBox hboxInputs = new HBox(40, boxRounds, boxLower, boxUpper);
         hboxInputs.setAlignment(Pos.CENTER);
 
-        // --- Button ---
+        //Button zum Generieren der zufälligen Primzahl wird initialisiert und Style wird hinzugefügt
         Button btnGenerate = new Button("Pseudo-Primzahl generieren");
         btnGenerate.setId("btnGenerate");
         btnGenerate.setStyle("""
@@ -87,7 +89,7 @@ public class randomPrimeGeneratorPage extends VBox {
             -fx-padding: 10 20 10 20;
         """);
 
-        // --- Ausgabe ---
+        //Ausgabe der Primzahl
         Label lblResult = new Label("Generierte Pseudo-Primzahl");
         lblResult.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
@@ -108,7 +110,7 @@ public class randomPrimeGeneratorPage extends VBox {
         VBox resultBox = new VBox(5, lblResult, txtResult);
         resultBox.setAlignment(Pos.CENTER);
 
-        // --- Button Action ---
+        //Event Handler für den Button, der die Primzahl generiert
         btnGenerate.setOnAction(e -> {
             try {
                 int rounds = Integer.parseInt(txtRounds.getText());
@@ -131,7 +133,7 @@ public class randomPrimeGeneratorPage extends VBox {
             }
         });
 
-        // --- Layout zusammensetzen ---
+        //Hier wird das Layout für die Page zusammengesetzt
         getChildren().addAll(hboxInputs, btnGenerate, resultBox);
     }
 }

@@ -10,23 +10,25 @@ import java.math.BigInteger;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
+//Page für die GGH-Verschlüsselung
 public class gghPage extends VBox {
 
+    //Hier werden die UI-Elemente initialisiert
     private GGHKeySet keySet;
-
     private final TextArea inputArea = new TextArea();
     private final TextArea outputHistory = new TextArea();
     private final ToggleGroup modeGroup = new ToggleGroup();
     private final Button actionBtn = new Button("Verschlüsseln");
-
     private final TextField txtN = new TextField("3");
     private final TextField txtB = new TextField("100");
     private final TextField txtT = new TextField("2");
     private final TextField txtX = new TextField("5");
     private final TextField txtK = new TextField("3");
 
+    //Konstruktor der Page
     public gghPage() {
 
+        //Ids für den UI-Test
         txtN.setId("txtN");
         txtB.setId("txtB");
         txtX.setId("txtX");
@@ -35,16 +37,13 @@ public class gghPage extends VBox {
         outputHistory.setId("outputHistory");
         actionBtn.setId("actionBtn");
 
-        // Nutzt die gesamte Breite der VBox
         this.setSpacing(20);
         this.setAlignment(Pos.TOP_CENTER);
         this.setPadding(new Insets(30));
         this.setStyle("-fx-background-color: #f5f7f9;");
 
-        // WICHTIG: Damit die Seite die volle Breite nutzt
         this.setMaxWidth(Double.MAX_VALUE);
 
-        // --- 1. SCHLÜSSEL-KONFIGURATION ---
         Label configTitle = createStyledLabel("GGH Schlüssel-Konfiguration", "22px", true);
 
         GridPane configGrid = new GridPane();
@@ -53,7 +52,7 @@ public class gghPage extends VBox {
         configGrid.setPadding(new Insets(25));
         configGrid.setStyle("-fx-background-color: white; -fx-background-radius: 15; -fx-border-color: #bdc3c7; -fx-border-radius: 15;");
 
-        // Die Textfelder sollen sich innerhalb des Grids etwas dehnen
+        //Alle Eingabenfelder, die GGH Schlüsselgenerierung benötigt
         txtN.setPrefWidth(200); txtB.setPrefWidth(200);
         txtK.setPrefWidth(200); txtX.setPrefWidth(200);
 
@@ -66,15 +65,16 @@ public class gghPage extends VBox {
         configGrid.add(createStyledLabel("Runden (x):", "14px", false), 2, 1);
         configGrid.add(txtX, 3, 1);
 
+        //Button, der die Schlüsselgenerierung auslöst
         Button btnGen = new Button("Schlüsselpaar generieren");
         btnGen.setId("btnGen");
         btnGen.setPrefWidth(400); // Breiterer Button
         btnGen.setStyle("-fx-background-color: #34495e; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 15; -fx-padding: 12 20; -fx-cursor: hand; -fx-font-size: 15px;");
 
-        // --- 2. CRYPTO BEREICH ---
         Separator sep = new Separator();
         sep.setPadding(new Insets(10, 0, 10, 0));
 
+        //RadionButtons zum Wechseln von Ent- und Verschlüsseln
         RadioButton encryptMode = new RadioButton("Verschlüsseln");
         RadioButton decryptMode = new RadioButton("Entschlüsseln");
         encryptMode.setToggleGroup(modeGroup); encryptMode.setSelected(true);
@@ -85,12 +85,14 @@ public class gghPage extends VBox {
         HBox modeBox = new HBox(60, encryptMode, decryptMode);
         modeBox.setAlignment(Pos.CENTER);
 
+        //Eingabefeld für den Vektor
         String areaStyle = "-fx-font-family: 'Consolas'; -fx-font-size: 15px; -fx-border-color: #bdc3c7; -fx-background-radius: 15; -fx-border-radius: 15; -fx-padding: 15;";
         inputArea.setPromptText("Vektor hier eingeben (z.B. 1, 2, 3)...");
         inputArea.setPrefHeight(100);
         inputArea.setMaxWidth(Double.MAX_VALUE); // Volle Breite!
         inputArea.setStyle(areaStyle);
 
+        //Ausgabe der Historie von Schlüsselgenerierung bis zu Ver- und Entschlüsselung
         outputHistory.setEditable(false);
         outputHistory.setPrefHeight(400); // Mehr Höhe für das Log
         outputHistory.setMaxWidth(Double.MAX_VALUE); // Volle Breite!
@@ -101,7 +103,7 @@ public class gghPage extends VBox {
         updateButtonStyle("#3498db");
         actionBtn.setDisable(true);
 
-        // Historie Header
+        //Button zum Zurücksetzen der Historie
         Button btnClear = new Button("Historie leeren 🗑");
         btnClear.setId("btnClear");
         btnClear.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-background-radius: 10; -fx-padding: 8 15; -fx-cursor: hand;");
@@ -111,7 +113,7 @@ public class gghPage extends VBox {
         HBox.setHgrow(historyHeader.getChildren().get(1), Priority.ALWAYS);
         historyHeader.setAlignment(Pos.CENTER_LEFT);
 
-        // --- EVENT HANDLING ---
+        //Event Handler für alle Buttons
         btnGen.setOnAction(e -> {
             try {
                 int n = Integer.parseInt(txtN.getText());
@@ -154,8 +156,7 @@ public class gghPage extends VBox {
             } catch (Exception ex) { addToHistory("❌ FEHLER", ex.getMessage()); }
         });
 
-        // --- LAYOUT ZUSAMMENBAU ---
-        // VBox für den zentrierten Content mit maximaler Breite
+
         VBox contentBox = new VBox(20,
                 configTitle, configGrid, btnGen, sep, modeBox,
                 createStyledLabel("Eingabe (Vektor):", "16px", true), inputArea,
@@ -163,11 +164,10 @@ public class gghPage extends VBox {
         );
         contentBox.setAlignment(Pos.TOP_CENTER);
         contentBox.setMaxWidth(Double.MAX_VALUE);
-        VBox.setVgrow(outputHistory, Priority.ALWAYS); // Log wächst mit dem Fenster
+        VBox.setVgrow(outputHistory, Priority.ALWAYS);
 
-        // ScrollPane, die sich ebenfalls streckt
         ScrollPane scrollPane = new ScrollPane(contentBox);
-        scrollPane.setFitToWidth(true); // Wichtig!
+        scrollPane.setFitToWidth(true);
         scrollPane.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
 
         VBox.setVgrow(scrollPane, Priority.ALWAYS);

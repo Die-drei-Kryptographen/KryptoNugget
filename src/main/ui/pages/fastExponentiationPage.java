@@ -8,17 +8,18 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import main.math.FastExponentiation;
-
 import java.math.BigInteger;
 
+//Das ist die Page für die schnelle Exponentiation
 public class fastExponentiationPage extends VBox {
 
+    //Konstruktor der Page
     public fastExponentiationPage() {
         setSpacing(30);
         setAlignment(Pos.CENTER);
         setStyle("-fx-background-color: #ecf0f1; -fx-padding: 50;");
 
-        // --- Eingabe: Basis ---
+        //Eingabe der Basis und Label für die Eingabe
         Label lblBase = new Label("Zahl (Basis)");
         lblBase.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
@@ -36,7 +37,7 @@ public class fastExponentiationPage extends VBox {
         VBox boxBase = new VBox(5, lblBase, txtBase);
         boxBase.setAlignment(Pos.CENTER);
 
-        // --- Eingabe: Exponent ---
+        //Eingabe des Exponenten und Label für die Eingabe
         Label lblExponent = new Label("Exponent");
         lblExponent.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
@@ -54,11 +55,11 @@ public class fastExponentiationPage extends VBox {
         VBox boxExponent = new VBox(5, lblExponent, txtExponent);
         boxExponent.setAlignment(Pos.CENTER);
 
-        // --- Zusammen nebeneinander ---
+        // Elemente werden einer horizontalen Box hinzugefügt
         HBox hbox = new HBox(40, boxBase, boxExponent);
         hbox.setAlignment(Pos.CENTER);
 
-        // --- Button ---
+        //Button für die Berechnung der Potenz
         Button btnCalc = new Button("Berechnen");
         btnCalc.setStyle("""
             -fx-font-size: 16px;
@@ -68,15 +69,15 @@ public class fastExponentiationPage extends VBox {
             -fx-padding: 10 20 10 20;
         """);
 
-        // --- Ergebnisfeld (mehrzeilig & scrollbar) ---
+        //Ergebnisfeld und Label für das Ergebnisfeld
         Label lblResultTitle = new Label("Ergebnis:");
         lblResultTitle.setStyle("-fx-font-size: 16px; -fx-text-fill: #2c3e50;");
 
         TextArea txtResult = new TextArea();
         txtResult.setEditable(false);
-        txtResult.setWrapText(true); // automatischer Zeilenumbruch
+        txtResult.setWrapText(true);
         txtResult.setPrefWidth(500);
-        txtResult.setPrefHeight(200); // größer für lange Zahlen
+        txtResult.setPrefHeight(200);
         txtResult.setStyle("""
             -fx-font-size: 14px;
             -fx-background-radius: 15;
@@ -88,7 +89,7 @@ public class fastExponentiationPage extends VBox {
         VBox resultBox = new VBox(10, lblResultTitle, txtResult);
         resultBox.setAlignment(Pos.CENTER);
 
-        // --- Aktion bei Button-Klick ---
+        // Event Handler für den Button, der die Berechnung der Potenz startet
         btnCalc.setOnAction(e -> {
             try {
                 BigInteger base = new BigInteger(txtBase.getText());
@@ -105,7 +106,7 @@ public class fastExponentiationPage extends VBox {
             }
         });
 
-        // --- Alles zusammensetzen ---
+        //Laoyut zusammensetzen
         getChildren().addAll(hbox, btnCalc, resultBox);
     }
 }

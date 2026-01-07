@@ -4,14 +4,12 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import main.ui.pages.*;
-
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.*;
-import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.scene.image.Image;
 
@@ -24,22 +22,21 @@ public class kryptoNuggetFrontend extends Application {
     @Override
     public void start(Stage primaryStage) {
 
+        //Icon für die Anwendung, sowohl Taskleiste als auch oben links im Frontend
         Image icon = new Image(getClass().getResourceAsStream("/main/ui/images/kryptoIcon.png"));
         primaryStage.getIcons().add(icon);
 
-        // --- Root Layout ---
         root = new BorderPane();
-        root.getStyleClass().add("root-pane"); // CSS für Hintergrund etc.
+        root.getStyleClass().add("root-pane");
 
-        // --- Sidebar ---
         sidebar = new VBox();
         sidebar.getStyleClass().add("sidebar");
         sidebar.setPadding(new Insets(20, 10, 10, 10));
         sidebar.setSpacing(10);
 
-        // --- ToggleGroup für Navigation ---
         ToggleGroup navGroup = new ToggleGroup();
 
+        //Hier werden die ganzen SideBar Buttons erstellt und deren Ids gesetzt für die UI-Tests
         ToggleButton rsaSidebarBtn = new ToggleButton("RSA-Zahlenmodus");
         rsaSidebarBtn.setId("navRSA");
         ToggleButton rsaChatSidebarBtn = new ToggleButton("RSA-Chat");
@@ -69,11 +66,9 @@ public class kryptoNuggetFrontend extends Application {
         sidebar.getChildren().addAll(navButtons);
         root.setLeft(sidebar);
 
-        // --- Main Content ---
         mainContent = new StackPane();
         mainContent.getStyleClass().add("main-content-pane");
 
-        // --- Dashboard: Willkommenstext + Icon ---
         VBox dashboard = new VBox(20);
         dashboard.setAlignment(Pos.CENTER);
 
@@ -91,7 +86,7 @@ public class kryptoNuggetFrontend extends Application {
         mainContent.getChildren().add(dashboard);
         root.setCenter(mainContent);
 
-        // --- Button Aktionen ---
+        //Hier werden die Buttons mit einer Page verlinkt, damit sie die richtige Seite beim Klicken aufrufen
         rsaSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaNumberPage()));
         rsaChatSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new rsaChatPage()));
         gghSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new gghPage()));
@@ -102,11 +97,9 @@ public class kryptoNuggetFrontend extends Application {
         randomPrimeGeneratorSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new randomPrimeGeneratorPage()));
         teamSidebarBtn.setOnAction(e -> mainContent.getChildren().setAll(new teamPage()));
 
-        // --- Scene & Stage ---
         Scene scene = new Scene(root, 1000, 700);
         scene.getStylesheets().add(getClass().getResource("styles.css").toExternalForm());
 
-        // Icon für Taskleiste + Titelleiste
         primaryStage.getIcons().add(new Image(getClass().getResourceAsStream("/main/ui/images/kryptoIcon.png")));
 
         primaryStage.setTitle("KryptoNugget");
