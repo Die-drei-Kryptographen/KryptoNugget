@@ -1,9 +1,6 @@
 package test.krypto;
 
-import main.krypto.RSA;
-import main.krypto.RSAKeyGenerator;
-import main.krypto.RSAKeySet;
-import main.krypto.StandardAlphabets;
+import main.krypto.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -72,5 +69,12 @@ public class StandardAlphabetsTest {
 
         Assertions.assertNotEquals(message, encrypted);
         Assertions.assertEquals(message, RSA.stripPaddingFromMessage(decrypted, "utf16"));
+    }
+
+    @Test
+    public void ensureInvalidAlphabetsAreDetected() {
+        Alphabet alphabet = new Alphabet(new char[]{'a', 'a'});
+
+        Assertions.assertFalse(alphabet.isValid());
     }
 }

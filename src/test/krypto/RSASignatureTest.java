@@ -4,6 +4,7 @@ import main.krypto.RSAKeySet;
 import main.krypto.RSAPrivateKey;
 import main.krypto.RSAPublicKey;
 import main.krypto.RSASignature;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
@@ -194,5 +195,31 @@ class RSASignatureTest {
 
         // With e=1: v = sig^1 mod n = sig = h => should verify true
         assertTrue(RSASignature.verify(msg, sig, pubE1));
+    }
+
+    @Test
+    public void ensureSignThrowsExceptionIfPrivateKeyContainsNull() {
+        RSAKeySet k0 = new RSAKeySet(null, BigInteger.ZERO, BigInteger.ZERO);
+        RSAKeySet k1 = new RSAKeySet(BigInteger.ZERO, BigInteger.ZERO, null);
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSASignature.sign("hello", k0.getPrivateKey());
+        });
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSASignature.sign("hello", k1.getPrivateKey());
+        });
+    }
+
+    @Test
+    public void ensureVerifyThrowsExceptionIfPublicKeyContainsNull() {
+        RSAKeySet k0 = new RSAKeySet(null, BigInteger.ZERO, BigInteger.ZERO);
+        RSAKeySet k1 = new RSAKeySet(BigInteger.ZERO, null, BigInteger.ZERO);
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSASignature.verify("hello", BigInteger.ZERO, k0.getPublicKey());
+        });
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            RSASignature.verify("hello", BigInteger.ZERO, k1.getPublicKey());
+        });
     }
 }

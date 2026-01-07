@@ -15,8 +15,6 @@ public class FreqAnalysis {
         }
         for (int i = 0; i <= cleaned.length() - n; i++) {
             String character = cleaned.substring(i, i + n);
-            char c = character.charAt(0);
-            if(!Character.isLetter(c)) continue;
             if (distribution.containsKey(character)) {
                 distribution.put(character, distribution.get(character) + 1);
             } else {
