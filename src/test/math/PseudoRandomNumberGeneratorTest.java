@@ -105,8 +105,8 @@ public class PseudoRandomNumberGeneratorTest {
     @Test
     public void ensureAllThreeBitNumbersWillOccur() {
         boolean four = false, five = false, six = false, seven = false;
-        for(int i = 0; i < 100; i++) {
-            BigInteger random = RandomnessManager.getRandomNumber(3);
+        for(int i = 0; i < 1000; i++) {
+            BigInteger random = RandomnessManager.getRandomNumber(new BigInteger("69"), 3);
             if(random.compareTo(new BigInteger("4")) == 0) four = true;
             else if(random.compareTo(new BigInteger("5")) == 0) five = true;
             else if(random.compareTo(new BigInteger("6")) == 0) six = true;

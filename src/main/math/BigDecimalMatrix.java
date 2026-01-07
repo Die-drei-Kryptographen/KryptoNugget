@@ -64,13 +64,13 @@ public class BigDecimalMatrix {
         for(int i = 0; i < rounds; i++) {
             int row1 = RandomnessManager.getRandomInt(0, dimensions);
             int row2;
-            int tries = 0;
-            final int MAX_TRIES = 1000; // nur benötigt, weil test sonst mist baut
+            //int tries = 0;
+            //final int MAX_TRIES = 1000; // nur benötigt, weil test sonst mist baut
             do {
                 row2 = RandomnessManager.getRandomInt(0, dimensions);
-                tries++;
-            } while(row1 == row2 && tries < MAX_TRIES);
-            if(tries == MAX_TRIES) continue;
+                //tries++;
+            } while(row1 == row2);// && tries < MAX_TRIES);
+            //if(tries == MAX_TRIES) continue;
             BigDecimal k = BigDecimal.valueOf(factors[RandomnessManager.getRandomInt(0, factors.length)]);
             u.setRowVector(row1, u.getRowVector(row1).add(u.getRowVector(row2).scale(k)));
         }
@@ -431,13 +431,13 @@ public class BigDecimalMatrix {
     }
 
     /**
-     * Swaps two rows of a matrix
+     * Swaps two rows of a matrix, only used locally and in test
      * @param m the matrix
      * @param row1 the first row
      * @param row2 the second row
      */
     @Generated("ChatGPT")
-    private void swapRows(BigDecimal[][] m, int row1, int row2) {
+    public void swapRows(BigDecimal[][] m, int row1, int row2) {
         if(row1 == row2) return;
         BigDecimal[] temp = m[row1];
         m[row1] = m[row2];

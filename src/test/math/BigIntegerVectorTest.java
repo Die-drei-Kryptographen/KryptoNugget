@@ -131,9 +131,9 @@ public class BigIntegerVectorTest {
         BigIntegerVector v0 = new BigIntegerVector(new BigInteger[]{new BigInteger("1"), new BigInteger("2"), new BigInteger("3")});
         BigIntegerVector v1 = new BigIntegerVector(new BigInteger[]{new BigInteger("4"), new BigInteger("6")});
 
-        Assertions.assertThrows(ArithmeticException.class, () -> v0.add(v1));
+        Assertions.assertThrows(ArithmeticException.class, () -> v0.dotProduct(v1));
         try {
-            v0.add(v1);
+            v0.dotProduct(v1);
         } catch(ArithmeticException e) {
             Assertions.assertEquals("Vector size mismatch: 3 != 2", e.getMessage());
         }
